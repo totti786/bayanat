@@ -13,9 +13,7 @@ func shareVerify(c *req) error {
 	if err != nil {
 		return err
 	}
-	if c.cookie(langCookie) == "" {
-		c.Loc.Lang = letterLang(sh.inv)
-	}
+	c.speakLike(sh.inv)
 	data := map[string]any{"I": sh.inv, "Org": sh.org, "Token": c.r.PathValue("token")}
 	if sh.inv.SignedAt != nil {
 		b, err := c.s.db.SignedPDF(c.ctx, sh.inv.ID)

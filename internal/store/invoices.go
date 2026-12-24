@@ -364,12 +364,12 @@ func (s *Store) Cancel(ctx context.Context, by Actor, orgID, id string) error {
 		if err != nil {
 			return err
 		}
-		switch inv.Status {
-		case invoice.Paid:
-			return AlreadyPaid
-		case invoice.Sent:
-		default:
+		if inv.Status != invoice.Sent && inv.Status != invoice.Paid {
 			return NotIssued
+		}
+		// Money already received would drop out of the books with it.
+		if inv.Status == invoice.Paid || len(inv.Payments) > 0 {
+			return AlreadyPaid
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE "Invoice" SET "status" = 'cancelled' WHERE "id" = ?`, id); err != nil {
 			return err

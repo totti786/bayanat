@@ -34,11 +34,11 @@
 
 {{define "invoicerows"}}{{range .}}<tr>
 <td class="key"><a href="/invoices/{{.ID}}">{{template "docname" .}}</a>{{if ne .Kind "invoice"}}<small>{{kind .Kind}}</small>{{end}}</td>
-<td><bdi>{{name .Client.Name .Client.NameAr}}</bdi></td>
+<td class="top"><bdi>{{name .Client.Name .Client.NameAr}}</bdi></td>
 <td class="wide">{{date .IssueDate}}</td>
 <td class="wide">{{if eq .Kind "invoice"}}{{date .DueDate}}{{else if eq .Kind "quote"}}{{date .ExpiryDate}}{{end}}</td>
-<td>{{template "chip" .Status}}</td>
-<td class="n">{{money .T.Total .Currency}}{{if and (eq .Invoice.Status "sent") (eq .Kind "invoice") (gt .T.Paid 0)}}<small>{{t "%s left" (money .T.Balance .Currency)}}</small>{{end}}</td>
+<td class="end">{{template "chip" .Status}}</td>
+<td class="n top end">{{money .T.Total .Currency}}{{if and (eq .Invoice.Status "sent") (eq .Kind "invoice") (gt .T.Paid 0)}}<small>{{t "%s left" (money .T.Balance .Currency)}}</small>{{end}}</td>
 </tr>{{end}}{{end}}
 
 {{define "invoicehead"}}<thead><tr><th scope="col">{{t "Number"}}</th><th scope="col">{{t "Client"}}</th><th scope="col" class="wide">{{t "Issued"}}</th><th scope="col" class="wide">{{t "Due"}}</th><th scope="col">{{t "Status"}}</th><th scope="col" class="n">{{t "Total"}}</th></tr></thead>{{end}}

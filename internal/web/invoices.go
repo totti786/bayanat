@@ -725,15 +725,20 @@ func (c *req) shared() (*shared, error) {
 	return &shared{org, inv}, nil
 }
 
+// speakLike sets the page's language to the document's, unless the visitor
+// chose one or the document is in both.
+func (c *req) speakLike(inv *invoice.Invoice) {
+	if _, l := doc.Resolve(inv.Template, inv.Lang); c.cookie(langCookie) == "" && !strings.Contains(l, "-") {
+		c.Loc.Lang = letterLang(inv)
+	}
+}
+
 func sharePage(c *req) error {
 	sh, err := c.shared()
 	if err != nil {
 		return err
 	}
-	// The page follows the document's language unless the visitor chose one.
-	if c.cookie(langCookie) == "" {
-		c.Loc.Lang = letterLang(sh.inv)
-	}
+	c.speakLike(sh.inv)
 	c.Loc.Eastern = sh.org.EasternDigits
 	now := time.Now()
 	t := invoice.Compute(sh.inv, sh.org.LateFeePercent, now)

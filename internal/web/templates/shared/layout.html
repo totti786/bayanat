@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{block "title" .}}Bayanat{{end}} · {{if eq .C.Lang "ar"}}بيانات{{else}}Bayanat{{end}}</title>
-<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"scrollBehavior":"auto"}'>
+<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"scrollBehavior":"auto"}'>
 <meta name="theme-color" content="#0d1f1e">
 <link rel="icon" href="{{asset "icon.svg"}}" type="image/svg+xml">
 <link rel="stylesheet" href="{{asset "app.css"}}">

@@ -14,7 +14,7 @@
 {{template "results" .}}
 </section>{{end}}
 {{define "results"}}<div id="results">
-{{if .D.Rows}}<table class="list rows">{{template "invoicehead"}}<tbody>{{template "invoicerows" .D.Rows}}</tbody></table>
+{{if .D.Rows}}<table class="list rows cards">{{template "invoicehead"}}<tbody>{{template "invoicerows" .D.Rows}}</tbody></table>
 <footer class="foot"><span>{{count .D.P.Total "document"}}</span>{{template "pager" .D.P}}</footer>
 {{else if .D.Filtered}}<p class="empty">{{t "Nothing matches. Try another status or a shorter search."}}</p>
 {{else}}<div class="empty"><p>{{t "No documents yet."}}</p>{{if .C.CanWrite}}<a class="btn primary" href="/invoices/new">{{t "Write the first invoice"}}</a>{{end}}</div>{{end}}

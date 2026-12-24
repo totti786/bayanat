@@ -5,7 +5,7 @@
 {{define "results"}}<div id="results">
 <form class="filters loose" action="/reports" hx-get="/reports" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change delay:400ms, submit">
 <div class="pick">{{range .D.Presets}}<a href="/reports?from={{.From}}&to={{.To}}"{{if .On}} aria-current="true"{{end}}>{{t .Label}}</a>{{end}}</div>
-<label>{{t "From"}} <input type="date" name="from" value="{{.D.From}}"></label><label>{{t "To"}} <input type="date" name="to" value="{{.D.To}}"></label><noscript><button class="btn">{{t "Show"}}</button></noscript></form>
+<div class="span"><label>{{t "From"}} <input type="date" name="from" value="{{.D.From}}"></label><label>{{t "To"}} <input type="date" name="to" value="{{.D.To}}"></label></div><noscript><button class="btn">{{t "Show"}}</button></noscript></form>
 {{range .D.Tables}}<section class="sheet flush"><h2>{{t "Tax charged in %s" .Currency}}</h2>{{$cur := .Currency}}
 <table class="list"><thead><tr><th scope="col">{{t "Rate"}}</th><th scope="col" class="n">{{t "Invoices"}}</th><th scope="col" class="n">{{t "Taxable"}}</th><th scope="col" class="n">{{t "Tax"}}</th></tr></thead><tbody>
 {{range .Rows}}<tr><th scope="row">{{if .Rate}}{{pct .Rate}}{{else}}{{t "No tax"}}{{end}}</th><td class="n">{{num .Count}}</td><td class="n">{{amount .Net $cur}}</td><td class="n">{{amount .Tax $cur}}</td></tr>{{end}}

@@ -1,11 +1,11 @@
 {{define "title"}}{{t "Recurring"}}{{end}}
 {{define "main"}}<header class="head">{{template "h1" "Recurring"}}</header>
-<section class="sheet flush">{{if .D.Rules}}<table class="list"><thead><tr><th scope="col">{{t "Client"}}</th><th scope="col">{{t "How often"}}</th><th scope="col">{{t "Next invoice"}}</th><th scope="col" class="n">{{t "Total"}}</th>{{if .C.CanWrite}}<th><span class="sr">{{t "Change"}}</span></th>{{end}}</tr></thead><tbody>
-{{range .D.Rules}}{{$b := print "/recurring/" .ID}}<tr><td class="key"><bdi>{{name .Template.Client.Name .Template.Client.NameAr}}</bdi></td>
+<section class="sheet flush">{{if .D.Rules}}<table class="list cards"><thead><tr><th scope="col">{{t "Client"}}</th><th scope="col">{{t "How often"}}</th><th scope="col">{{t "Next invoice"}}</th><th scope="col" class="n">{{t "Total"}}</th>{{if .C.CanWrite}}<th><span class="sr">{{t "Change"}}</span></th>{{end}}</tr></thead><tbody>
+{{range .D.Rules}}{{$b := print "/recurring/" .ID}}<tr><td class="top"><bdi>{{name .Template.Client.Name .Template.Client.NameAr}}</bdi></td>
 <td>{{every .Frequency .Interval}}</td>
 <td>{{if .Missed}}<span class="late">{{t "Missed on %s" (date .NextRun)}}</span>{{else if .Active}}{{date .NextRun}}{{else}}<span class="soft">{{t "Paused"}}</span>{{end}}{{with .LastRun}}<small>{{t "Last on %s" (date .)}}</small>{{end}}</td>
-<td class="n">{{money .Total .Template.Currency}}</td>
-{{if $.C.CanWrite}}<td class="acts">{{if .Missed}}<form method="post" action="{{$b}}/run"><button class="btn">{{t "Issue now"}}</button></form><form method="post" action="{{$b}}/resume"><button class="btn quiet">{{t "Skip"}}</button></form>
+<td class="n top end">{{money .Total .Template.Currency}}</td>
+{{if $.C.CanWrite}}<td class="acts end">{{if .Missed}}<form method="post" action="{{$b}}/run"><button class="btn">{{t "Issue now"}}</button></form><form method="post" action="{{$b}}/resume"><button class="btn quiet">{{t "Skip"}}</button></form>
 {{else if .Active}}<form method="post" action="{{$b}}/pause"><button class="btn quiet">{{t "Pause"}}</button></form>{{else}}<form method="post" action="{{$b}}/resume"><button class="btn">{{t "Resume"}}</button></form>{{end}}
 <details class="mini"><summary aria-label="{{t "Delete"}}">{{icon "x"}}</summary><form method="post" action="{{$b}}/delete"><button class="btn danger">{{t "Delete schedule"}}</button></form></details></td>{{end}}</tr>{{end}}</tbody></table>
 {{else}}<p class="empty">{{t "Nothing repeats yet. Open an invoice and choose “Repeat on a schedule”."}}</p>{{end}}</section>{{end}}

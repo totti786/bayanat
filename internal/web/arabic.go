@@ -125,7 +125,7 @@ var arabic = map[string]string{
 
 	// Settings
 	"Company and documents": "الشركة والمستندات", "Team": "الفريق", "Your company": "شركتك", "With it, invoices are titled “Tax invoice” and carry the tax authority QR code": "بوجوده تحمل الفواتير عنوان «فاتورة ضريبية» ورمز هيئة الضريبة",
-	"Bank details": "بيانات البنك", "Shown under “How to pay”": "تظهر تحت «طريقة الدفع»", "New documents": "المستندات الجديدة", "Number prefix": "بادئة الرقم", "Next number": "الرقم التالي",
+	"Bank details": "بيانات البنك", "Shown under “Payment details”": "تظهر تحت «بيانات الدفع»", "New documents": "المستندات الجديدة", "Number prefix": "بادئة الرقم", "Next number": "الرقم التالي",
 	"Raise it to continue from another system. It cannot go back.": "ارفعه لتكمل ترقيم نظام آخر. لا يمكن خفضه.", "How documents look": "مظهر المستندات", "Use our own colour": "استخدام لوننا الخاص", "Otherwise each style keeps its own": "وإلا يحتفظ كل تصميم بلونه", "Colour": "اللون",
 	"Digits in Arabic": "الأرقام في العربية", "Add Hijri dates": "إضافة التاريخ الهجري", "By the Umm al-Qura calendar": "حسب تقويم أم القرى", "Write the total in words": "كتابة الإجمالي بالحروف", "Getting paid": "الدفع", "Payment methods": "طرق الدفع", "One per line": "واحدة في كل سطر",
 	"Late fee (%)": "رسوم التأخير (%)", "Added once to what is left after the due date. 0 for none.": "تضاف مرة واحدة إلى المتبقي بعد تاريخ الاستحقاق. ضع 0 لإلغائها.", "Show the overview in": "عملة النظرة العامة", "Same as new documents": "كالمستندات الجديدة",

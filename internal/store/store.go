@@ -388,3 +388,29 @@ func collect[T any](rows *sql.Rows, err error, scan func(*T) error) ([]T, error)
 	}
 	return out, rows.Err()
 }
+
+// Dump runs a query and returns its rows as they are, for tests in other
+// packages.
+func (s *Store) Dump(ctx context.Context, query string, args ...any) ([][]any, error) {
+	rows, err := s.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
+	var out [][]any
+	for rows.Next() {
+		v, p := make([]any, len(cols)), make([]any, len(cols))
+		for i := range v {
+			p[i] = &v[i]
+		}
+		if err := rows.Scan(p...); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}

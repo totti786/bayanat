@@ -19,6 +19,7 @@ import (
 	"path"
 	"runtime/debug"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/totti786/bayanat/internal/config"
@@ -226,7 +227,8 @@ func (c *req) done(err error, to, message string) error {
 }
 
 func (c *req) fail(err error) {
-	if err == errHandled || errors.Is(err, context.Canceled) {
+	// Nobody is listening any more once the browser has moved on.
+	if err == errHandled || c.ctx.Err() != nil || errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET) {
 		return
 	}
 	var p store.Problem

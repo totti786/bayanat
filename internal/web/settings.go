@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/totti786/bayanat/internal/doc"
-	"github.com/totti786/bayanat/internal/draw"
 	"github.com/totti786/bayanat/internal/invoice"
 	"github.com/totti786/bayanat/internal/mail"
 	"github.com/totti786/bayanat/internal/sign"
@@ -168,7 +167,10 @@ func styleSVG(c *req) error {
 		c.w.Header().Set("Cache-Control", "private, max-age=604800, immutable")
 	}
 	in := doc.Sample(id, lang, c.Org)
-	var d *draw.Document = c.s.document(c.ctx, in.Org, in.Invoice, false)
+	if in.Org.LogoVersion != "" {
+		in.Org.Logo, _ = c.s.db.Logo(c.ctx, c.Org.ID)
+	}
+	d := doc.Render(in)
 	c.w.Header().Set("Content-Type", "image/svg+xml")
 	c.w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src data:")
 	_, err := c.w.Write(svg.Page(d.Pages[0], "", d.Title))
