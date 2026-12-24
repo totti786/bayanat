@@ -83,13 +83,6 @@ var labels = map[string][2]string{
 	"status.partially_paid": {"Partly paid", "مدفوعة جزئياً"},
 	"status.overdue":        {"Overdue", "متأخرة السداد"},
 	"status.cancelled":      {"Cancelled", "ملغاة"},
-
-	"m.cash":          {"Cash", "نقداً"},
-	"m.bank_transfer": {"Bank transfer", "تحويل بنكي"},
-	"m.card":          {"Card", "بطاقة"},
-	"m.cheque":        {"Cheque", "شيك"},
-	"m.other":         {"Other", "أخرى"},
-	"m.Credit note":   {"Credit note", "إشعار دائن"},
 }
 
 // Labels exposes a dictionary entry in English and Arabic.
@@ -125,10 +118,28 @@ func (d *D) pair(en, ar string) text {
 
 // method translates the built-in payment methods and passes custom ones through.
 func (d *D) method(m string) text {
-	if v, ok := labels["m."+m]; ok {
-		return d.pair(v[0], v[1])
+	if en, ar := Method(m); en != ar {
+		return d.pair(en, ar)
 	}
 	return text{A: m}
+}
+
+// Common ways to pay, in both languages.
+var methods = [][2]string{
+	{"Bank transfer", "تحويل بنكي"}, {"Cash", "نقداً"}, {"Card", "بطاقة"}, {"Credit card", "بطاقة ائتمان"}, {"Debit card", "بطاقة خصم"}, {"Cheque", "شيك"}, {"Check", "شيك"},
+	{"Bank deposit", "إيداع بنكي"}, {"Online payment", "دفع إلكتروني"}, {"Payment link", "رابط دفع"}, {"Mobile payment", "دفع بالجوال"}, {"Credit note", "إشعار دائن"}, {"Other", "أخرى"},
+}
+
+// Method names a way to pay in English and Arabic. One that is not known keeps
+// the name it was given in both.
+func Method(m string) (en, ar string) {
+	plain := strings.ReplaceAll(strings.TrimSpace(m), "_", " ") // codes from the original app
+	for _, v := range methods {
+		if strings.EqualFold(plain, v[0]) || plain == v[1] {
+			return v[0], v[1]
+		}
+	}
+	return m, m
 }
 
 // taxName translates the common names people give their tax.

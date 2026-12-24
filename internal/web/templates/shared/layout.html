@@ -1,0 +1,62 @@
+{{define "head"}}<!doctype html>
+<html lang="{{.C.Lang}}" dir="{{.C.Dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}Bayanat{{end}} · {{if eq .C.Lang "ar"}}بيانات{{else}}Bayanat{{end}}</title>
+<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"scrollBehavior":"auto"}'>
+<meta name="theme-color" content="#0d1f1e">
+<link rel="icon" href="{{asset "icon.svg"}}" type="image/svg+xml">
+<link rel="stylesheet" href="{{asset "app.css"}}">
+<script src="{{asset "htmx.min.js"}}" defer></script>
+<script src="{{asset "app.js"}}" defer></script>
+</head>{{end}}
+
+{{define "brand"}}<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l4.4 4.4h6.2v6.2L31 16l-4.4 4.4v6.2h-6.2L16 31l-4.4-4.4H5.4v-6.2L1 16l4.4-4.4V5.4h6.2z"/><path d="M10 12h12M10 16.5h12M10 21h7"/></svg>{{end}}
+
+{{define "flash"}}{{with .C.Flash}}<p class="flash{{if .Bad}} bad{{end}}" role="{{if .Bad}}alert{{else}}status{{end}}">{{icon (or (and .Bad "warn") "check")}}<span>{{.Text}}</span></p>{{end}}{{end}}
+
+{{define "navlink"}}<a href="{{.To}}"{{if .On}} aria-current="page"{{end}}>{{icon .I}}<span>{{t .L}}</span>{{with .N}}<b class="badge">{{num .}}</b>{{end}}</a>{{end}}
+
+{{define "app"}}{{template "head" .}}
+<body class="app">
+<a class="skip" href="#main">{{t "Skip to content"}}</a>
+<header class="bar">
+<button class="icon" type="button" popovertarget="nav" aria-label="{{t "Menu"}}">{{icon "menu"}}</button>
+<a class="brand" href="/">{{template "brand"}}<span>{{name .C.Org.Name .C.Org.NameAr}}</span></a>
+{{if .C.CanWrite}}<a class="icon" href="/invoices/new" aria-label="{{t "New invoice"}}">{{icon "plus"}}</a>{{end}}
+</header>
+<nav id="nav" class="rail" popover aria-label="{{t "Menu"}}">
+<a class="brand" href="/">{{template "brand"}}<span class="wordmark"><b>Bayanat</b><b lang="ar">بيانات</b></span></a>
+{{if gt (len .C.Companies) 1}}<form class="company" method="post" action="/companies/switch"><label class="sr" for="company">{{t "Company"}}</label>
+<select id="company" name="company" data-submit>{{range .C.Companies}}<option value="{{.ID}}"{{if eq .ID $.C.Org.ID}} selected{{end}}>{{name .Name .NameAr}}</option>{{end}}</select><noscript><button>{{t "Switch"}}</button></noscript></form>
+{{else}}<p class="company one">{{name .C.Org.Name .C.Org.NameAr}}</p>{{end}}
+{{$p := .C.Path}}
+<div class="links">
+{{template "navlink" dict "To" "/" "I" "home" "L" "Overview" "On" (eq $p "/")}}
+{{template "navlink" dict "To" "/invoices" "I" "doc" "L" "Invoices" "On" (.C.In "/invoices")}}
+{{template "navlink" dict "To" "/clients" "I" "people" "L" "Clients" "On" (.C.In "/clients")}}
+{{template "navlink" dict "To" "/catalog" "I" "tag" "L" "Catalog" "On" (.C.In "/catalog")}}
+{{template "navlink" dict "To" "/recurring" "I" "repeat" "L" "Recurring" "On" (.C.In "/recurring")}}
+{{template "navlink" dict "To" "/reports" "I" "chart" "L" "Reports" "On" (.C.In "/reports")}}
+{{template "navlink" dict "To" "/styles" "I" "layout" "L" "Styles" "On" (.C.In "/styles")}}
+</div>
+<div class="links low">
+{{template "navlink" dict "To" "/notifications" "I" "bell" "L" "Notifications" "On" (.C.In "/notifications") "N" .C.Unread}}
+{{if .C.IsAdmin}}{{template "navlink" dict "To" "/settings" "I" "gear" "L" "Settings" "On" (.C.In "/settings")}}{{end}}
+{{template "navlink" dict "To" "/account" "I" "user" "L" "Your account" "On" (.C.In "/account")}}
+<a href="/lang/{{otherLang}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{icon "globe"}}<span>{{if eq .C.Lang "ar"}}English{{else}}العربية{{end}}</span></a>
+</div>
+</nav>
+<main id="main">{{template "flash" .}}{{template "main" .}}</main>
+</body>
+</html>{{end}}
+
+{{define "bare"}}{{template "head" .}}
+<body class="bare">
+<header class="top"><a class="brand" href="/">{{template "brand"}}<span class="wordmark"><b>Bayanat</b><b lang="ar">بيانات</b></span></a>
+<a class="lang" href="/lang/{{otherLang}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{if eq .C.Lang "ar"}}English{{else}}العربية{{end}}</a></header>
+<main id="main">{{template "flash" .}}{{template "main" .}}</main>
+<footer class="end"><a href="/privacy">{{t "Privacy"}}</a><a href="/terms">{{t "Terms"}}</a><a href="/verify">{{t "Check a signature"}}</a></footer>
+</body>
+</html>{{end}}

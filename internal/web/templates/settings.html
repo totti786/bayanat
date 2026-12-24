@@ -1,0 +1,45 @@
+{{define "title"}}{{t "Settings"}}{{end}}
+{{define "main"}}{{$o := .D.O}}<header class="head">{{template "h1" "Settings"}}</header>{{template "settingsnav" .}}
+<div class="cols wide-first">
+<form method="post" action="/settings" class="stack" id="settings">
+{{template "badform" .D.Err}}
+<section class="sheet"><h2>{{t "Your company"}}</h2><div class="two">
+{{template "field" dict "L" "Name" "N" "name" "V" $o.Name "Err" .D.Err}}
+{{template "field" dict "L" "Name in Arabic" "N" "nameAr" "V" $o.NameAr "Dir" "rtl" "Lang" "ar" "Err" .D.Err}}
+{{template "area" dict "L" "Address" "N" "address" "V" $o.Address "Err" .D.Err}}
+{{template "area" dict "L" "Address in Arabic" "N" "addressAr" "V" $o.AddressAr "Dir" "rtl" "Lang" "ar" "Err" .D.Err}}
+{{template "field" dict "L" "Email" "N" "email" "V" $o.Email "Type" "email" "Dir" "ltr" "Err" .D.Err}}
+{{template "field" dict "L" "Phone" "N" "phone" "V" $o.Phone "Type" "tel" "Dir" "ltr" "Err" .D.Err}}
+{{template "field" dict "L" "Website" "N" "website" "V" $o.Website "Dir" "ltr" "Err" .D.Err}}
+{{template "field" dict "L" "Tax number" "N" "vatId" "V" $o.VATID "Dir" "ltr" "Hint" "With it, invoices are titled “Tax invoice” and carry the tax authority QR code" "Err" .D.Err}}
+</div>{{template "area" dict "L" "Bank details" "N" "bankDetails" "V" $o.BankDetails "Hint" "Shown under “How to pay”" "Err" .D.Err}}</section>
+
+<section class="sheet"><h2>{{t "New documents"}}</h2>
+{{template "langs" dict "L" "Language" "N" "defaultLang" "V" .D.Lang "List" .D.Langs}}
+<div class="two">
+<div class="field"><label for="f-defaultTemplate">{{t "Style"}}</label><select id="f-defaultTemplate" name="defaultTemplate">{{range allStyles}}<option value="{{.ID}}"{{if eq .ID $.D.Style}} selected{{end}}>{{styleName .ID}}</option>{{end}}</select><small><a href="/styles">{{t "See the styles"}}</a></small></div>
+{{template "currency" dict "L" "Currency" "N" "defaultCurrency" "V" $o.DefaultCurrency "List" .D.Currencies "Err" .D.Err}}
+{{template "field" dict "L" "Number prefix" "N" "prefix" "V" $o.Prefix "Dir" "ltr" "Err" .D.Err}}
+{{template "field" dict "L" "Next number" "N" "nextNumber" "V" $o.NextNumber "Mode" "numeric" "Dir" "ltr" "Hint" "Raise it to continue from another system. It cannot go back." "Err" .D.Err}}
+{{template "field" dict "L" "Tax name" "N" "defaultTaxName" "V" $o.DefaultTaxName "Err" .D.Err}}
+{{template "field" dict "L" "Rate (%)" "N" "defaultTaxRate" "V" (rate $o.DefaultTaxRate) "Mode" "decimal" "Dir" "ltr" "Err" .D.Err}}</div>
+{{template "check" dict "N" "taxInclusive" "V" $o.TaxInclusive "L" "Prices already include tax"}}</section>
+
+<section class="sheet"><h2>{{t "How documents look"}}</h2>
+<div class="field accent"><label class="check"><input type="checkbox" name="ownAccent" value="on"{{if $o.Accent}} checked{{end}}><span>{{t "Use our own colour"}}<small>{{t "Otherwise each style keeps its own"}}</small></span></label><input type="color" name="accent" value="{{or $o.Accent "#1d3836"}}" aria-label="{{t "Colour"}}"></div>
+<fieldset class="field seg"><legend>{{t "Digits in Arabic"}}</legend><div><label><input type="radio" name="numerals" value="western"{{if not $o.EasternDigits}} checked{{end}}><span>123</span></label><label><input type="radio" name="numerals" value="eastern"{{if $o.EasternDigits}} checked{{end}}><span>١٢٣</span></label></div></fieldset>
+{{template "check" dict "N" "hijriDates" "V" $o.HijriDates "L" "Add Hijri dates" "Hint" "By the Umm al-Qura calendar"}}
+{{template "check" dict "N" "amountInWords" "V" $o.AmountInWords "L" "Write the total in words"}}</section>
+
+<section class="sheet"><h2>{{t "Getting paid"}}</h2>
+{{template "area" dict "L" "Payment methods" "N" "paymentMethods" "V" .D.Methods "Hint" "One per line" "Err" .D.Err}}
+<div class="two">{{template "field" dict "L" "Late fee (%)" "N" "lateFeePercent" "V" $o.LateFeePercent "Mode" "decimal" "Dir" "ltr" "Hint" "Added once to what is left after the due date. 0 for none." "Err" .D.Err}}
+{{template "currency" dict "L" "Show the overview in" "N" "reportCurrency" "V" $o.ReportCurrency "List" .D.Currencies "None" "Same as new documents" "Err" .D.Err}}</div></section>
+<p class="buttons savebar"><button class="btn primary">{{t "Save settings"}}</button></p>
+</form>
+<div class="stack"><section class="sheet"><h2>{{t "Logo"}}</h2>
+{{if .C.Org.LogoVersion}}<p class="logo"><img src="/logo?v={{.C.Org.LogoVersion}}" alt="{{t "Your logo"}}"></p>{{end}}
+<form method="post" action="/settings/logo" enctype="multipart/form-data"><div class="field"><label for="f-logo">{{t "PNG, JPEG or WebP, up to 2 MB"}}</label><input id="f-logo" type="file" name="logo" accept="image/png,image/jpeg,image/webp" required></div><button class="btn">{{t "Upload"}}</button></form>
+{{if .C.Org.LogoVersion}}<form method="post" action="/settings/logo/remove"><button class="link">{{t "Remove logo"}}</button></form>{{end}}</section>
+<figure class="sample"><img class="paper" src="/styles/{{.D.Style}}/{{.D.Lang}}?v={{.D.Accent}}" width="595" height="842" alt="{{t "A sample invoice in the %s style" (styleName .D.Style)}}"></figure></div>
+</div>{{end}}

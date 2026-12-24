@@ -1,0 +1,8 @@
+{{define "title"}}{{t "Styles"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Styles"}}</header>{{template "results" .}}{{end}}
+{{define "results"}}<div id="results">
+<form class="filters loose" action="/styles" hx-get="/styles" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change">
+<fieldset class="pick"><legend class="sr">{{t "Language"}}</legend>{{range .D.Langs}}<label><input type="radio" name="lang" value="{{.}}"{{if eq . $.D.Lang}} checked{{end}}><span>{{docLang .}}</span></label>{{end}}</fieldset><noscript><button class="btn">{{t "Show"}}</button></noscript></form>
+<ul class="gallery">{{range .D.Styles}}<li{{if .Receipt}} class="slim"{{end}}><figure><a href="/styles/{{.ID}}/{{$.D.Lang}}?v={{$.D.Accent}}" target="_blank" rel="noopener"><img class="paper" loading="lazy" src="/styles/{{.ID}}/{{$.D.Lang}}?v={{$.D.Accent}}" width="595" height="842" alt="{{t "A sample invoice in the %s style" (styleName .ID)}}"></a>
+<figcaption><h2>{{styleName .ID}}</h2><p>{{styleAbout .ID}}</p>
+{{if eq .ID $.D.Style}}<p class="ok">{{icon "check"}}<span>{{t "Used for new documents"}}</span></p>{{else if $.C.IsAdmin}}<form method="post" action="/settings/style"><input type="hidden" name="style" value="{{.ID}}"><input type="hidden" name="lang" value="{{$.D.Lang}}"><button class="btn">{{t "Use for new documents"}}</button></form>{{end}}</figcaption></figure></li>{{end}}</ul></div>{{end}}

@@ -1,0 +1,6 @@
+{{define "title"}}{{.D.I.Number}}{{end}}
+{{define "main"}}{{$i := .D.I}}{{$b := print "/share/" .D.Token}}<header class="head">
+<div><p class="crumb"><bdi>{{name .D.Org.Name .D.Org.NameAr}}</bdi></p><h1><span>{{kind $i.Kind}}</span> <bdi class="num">{{$i.Number}}</bdi></h1>
+<p class="state">{{if eq $i.Kind "invoice"}}{{template "chip" .D.Status}} {{if and (ne .D.Status "paid") (ne .D.Status "cancelled") (gt .D.T.Balance 0)}}<b>{{t "%s to pay" (money .D.T.Balance $i.Currency)}}</b>{{with $i.DueDate}} <span class="soft">{{t "by %s" (date .)}}</span>{{end}}{{end}}{{else if eq .D.Status "cancelled"}}{{template "chip" .D.Status}}{{else}}<b>{{money .D.T.Total $i.Currency}}</b>{{end}}</p></div>
+<div class="tools">{{if $i.SignedAt}}<a class="btn" href="{{$b}}/verify">{{icon "seal"}}<span>{{t "Check the signature"}}</span></a>{{end}}<a class="btn" href="{{$b}}/pdf?view" target="_blank" rel="noopener">{{t "Print"}}</a><a class="btn primary" href="{{$b}}/pdf">{{t "Download PDF"}}</a></div></header>
+<section class="papers solo">{{range .D.Pages}}<img class="paper" src="{{$b}}/page/{{.N}}?v={{$.D.Tag}}" width="{{.W}}" height="{{.H}}" alt="{{t "Page %s of %s" (num .N) (num (len $.D.Pages))}}">{{end}}</section>{{end}}

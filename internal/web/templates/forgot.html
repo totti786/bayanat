@@ -1,0 +1,19 @@
+{{define "title"}}{{t "Reset your password"}}{{end}}
+{{define "main"}}<section class="door">
+{{if .D.Sent}}<div class="sheet">
+{{template "h1" "Reset your password"}}
+{{if .D.Mail}}<p>{{t "If %s has an account, a link to choose a new password is on its way. It works for one hour." (ltr .D.Email)}}</p>
+<p class="soft">{{t "Nothing after a few minutes? Check the spam folder, or ask again."}}</p>
+{{else}}<p>{{t "This installation cannot send email, so ask whoever runs it to set a new password for you."}}</p>
+<p class="soft">{{t "They can do it on the server with this command:"}}</p>
+<pre dir="ltr">bayanat reset-password {{.D.Email}}</pre>{{end}}
+<p class="links"><a href="/login">{{t "Back to sign in"}}</a></p>
+</div>{{else}}<form class="sheet" method="post" action="/forgot-password">
+{{template "h1" "Reset your password"}}
+{{template "badform" .D.Err}}
+<p>{{t "Enter the email you sign in with and we will send you a link."}}</p>
+{{template "field" dict "L" "Email" "N" "email" "V" .D.Email "Type" "email" "Dir" "ltr" "Auto" "username" "Err" .D.Err "Req" true}}
+<button class="btn primary">{{t "Send the link"}}</button>
+<p class="links"><a href="/login">{{t "Back to sign in"}}</a></p>
+</form>{{end}}
+</section>{{end}}

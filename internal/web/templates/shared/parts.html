@@ -1,0 +1,44 @@
+{{/* A page title in both languages, the way signs are written here. */}}
+{{define "h1"}}<h1><span>{{t .}}</span> <span class="alt" lang="{{otherLang}}" dir="{{dir otherLang}}">{{other .}}</span></h1>{{end}}
+
+{{define "err"}}{{with err .Err .N}}<p class="err" id="e-{{$.N}}">{{.}}</p>{{end}}{{end}}
+
+{{define "inv"}}{{if err .Err .N}} aria-invalid="true" aria-describedby="e-{{.N}}"{{else if .Hint}} aria-describedby="h-{{.N}}"{{end}}{{end}}
+
+{{define "field"}}<div class="field{{with .Class}} {{.}}{{end}}"><label for="f-{{.N}}">{{t .L}}</label>
+<input id="f-{{.N}}" name="{{.N}}" type="{{or .Type "text"}}" value="{{.V}}" {{with .Dir}}dir="{{.}}"{{end}}{{with .Mode}} inputmode="{{.}}"{{end}}{{with .Auto}} autocomplete="{{.}}"{{end}}{{if .Req}} required{{end}}{{with .Lang}} lang="{{.}}"{{end}}{{with .Ph}} placeholder="{{.}}"{{end}}{{template "inv" .}}>
+{{with .Hint}}<small id="h-{{$.N}}">{{t .}}</small>{{end}}{{template "err" .}}</div>{{end}}
+
+{{define "area"}}<div class="field{{with .Class}} {{.}}{{end}}"><label for="f-{{.N}}">{{t .L}}</label>
+<textarea id="f-{{.N}}" name="{{.N}}" rows="{{or .Rows 3}}" {{with .Dir}}dir="{{.}}"{{end}}{{with .Lang}} lang="{{.}}"{{end}}{{template "inv" .}}>{{.V}}</textarea>
+{{with .Hint}}<small id="h-{{$.N}}">{{t .}}</small>{{end}}{{template "err" .}}</div>{{end}}
+
+{{define "currency"}}<div class="field{{with .Class}} {{.}}{{end}}"><label for="f-{{.N}}">{{t .L}}</label>
+<select id="f-{{.N}}" name="{{.N}}"{{template "inv" .}}>{{with .None}}<option value="">{{t .}}</option>{{end}}{{range .List}}<option{{if eq . $.V}} selected{{end}}>{{.}}</option>{{end}}</select>
+{{with .Hint}}<small id="h-{{$.N}}">{{t .}}</small>{{end}}{{template "err" .}}</div>{{end}}
+
+{{define "check"}}<label class="check"><input type="checkbox" name="{{.N}}" value="on"{{if .V}} checked{{end}}><span>{{t .L}}{{with .Hint}}<small>{{t .}}</small>{{end}}</span></label>{{end}}
+
+{{define "langs"}}<fieldset class="field seg"><legend>{{t .L}}</legend><div>{{range .List}}<label><input type="radio" name="{{$.N}}" value="{{.}}"{{if eq . $.V}} checked{{end}}><span>{{docLang .}}</span></label>{{end}}</div>{{with .Hint}}<small>{{t .}}</small>{{end}}</fieldset>{{end}}
+
+{{define "badform"}}{{if .}}<p class="flash bad" role="alert">{{icon "warn"}}<span>{{if err . "form"}}{{err . "form"}}{{else}}{{t "Check the fields marked below"}}{{end}}</span></p>{{end}}{{end}}
+
+{{define "chip"}}<span class="chip {{.}}">{{status .}}</span>{{end}}
+
+{{define "pager"}}{{if gt .Pages 1}}<nav class="pager" aria-label="{{t "Pages"}}">
+{{if gt .Page 1}}<a class="btn quiet" href="{{.To (add .Page -1)}}" rel="prev">{{t "Newer"}}</a>{{end}}
+<span>{{t "Page %s of %s" (num .Page) (num .Pages)}}</span>
+{{if lt .Page .Pages}}<a class="btn quiet" href="{{.To (add .Page 1)}}" rel="next">{{t "Older"}}</a>{{end}}</nav>{{end}}{{end}}
+
+{{define "docname"}}{{if .Number}}<bdi>{{.Number}}</bdi>{{else}}{{t "Draft"}}{{end}}{{end}}
+
+{{define "invoicerows"}}{{range .}}<tr>
+<td class="key"><a href="/invoices/{{.ID}}">{{template "docname" .}}</a>{{if ne .Kind "invoice"}}<small>{{kind .Kind}}</small>{{end}}</td>
+<td><bdi>{{name .Client.Name .Client.NameAr}}</bdi></td>
+<td class="wide">{{date .IssueDate}}</td>
+<td class="wide">{{if eq .Kind "invoice"}}{{date .DueDate}}{{else if eq .Kind "quote"}}{{date .ExpiryDate}}{{end}}</td>
+<td>{{template "chip" .Status}}</td>
+<td class="n">{{money .T.Total .Currency}}{{if and (eq .Invoice.Status "sent") (eq .Kind "invoice") (gt .T.Paid 0)}}<small>{{t "%s left" (money .T.Balance .Currency)}}</small>{{end}}</td>
+</tr>{{end}}{{end}}
+
+{{define "invoicehead"}}<thead><tr><th scope="col">{{t "Number"}}</th><th scope="col">{{t "Client"}}</th><th scope="col" class="wide">{{t "Issued"}}</th><th scope="col" class="wide">{{t "Due"}}</th><th scope="col">{{t "Status"}}</th><th scope="col" class="n">{{t "Total"}}</th></tr></thead>{{end}}

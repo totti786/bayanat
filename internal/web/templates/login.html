@@ -1,0 +1,12 @@
+{{define "title"}}{{t "Sign in"}}{{end}}
+{{define "main"}}<section class="door">
+<form class="sheet" method="post" action="/login">
+{{template "h1" "Sign in"}}
+{{template "badform" .D.Err}}
+<input type="hidden" name="next" value="{{.D.Next}}">
+{{template "field" dict "L" "Email" "N" "email" "V" .D.Email "Type" "email" "Dir" "ltr" "Auto" "username" "Req" true}}
+{{template "field" dict "L" "Password" "N" "password" "V" "" "Type" "password" "Dir" "ltr" "Auto" "current-password" "Req" true}}
+<button class="btn primary">{{t "Sign in"}}</button>
+<p class="links"><a href="/forgot-password">{{t "Forgot your password?"}}</a>{{if .D.Signups}}<a href="/signup">{{t "Create an account"}}</a>{{end}}</p>
+</form>
+</section>{{end}}

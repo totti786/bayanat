@@ -1,0 +1,14 @@
+{{define "title"}}{{t "Create an account"}}{{end}}
+{{define "main"}}<section class="door">
+<form class="sheet" method="post" action="/signup">
+{{template "h1" "Create an account"}}
+{{template "badform" .D.Err}}
+{{template "field" dict "L" "Your name" "N" "name" "V" .D.V.name "Auto" "name" "Err" .D.Err "Req" true}}
+{{template "field" dict "L" "Email" "N" "email" "V" .D.V.email "Type" "email" "Dir" "ltr" "Auto" "username" "Err" .D.Err "Req" true}}
+{{template "field" dict "L" "Password" "N" "password" "V" "" "Type" "password" "Dir" "ltr" "Auto" "new-password" "Hint" "At least 8 characters" "Err" .D.Err "Req" true}}
+{{template "field" dict "L" "Company name" "N" "company" "V" .D.V.company "Auto" "organization" "Err" .D.Err "Req" true}}
+{{template "currency" dict "L" "Currency you invoice in" "N" "currency" "V" .D.V.currency "List" .D.Currencies "Err" .D.Err}}
+<button class="btn primary">{{t "Create account"}}</button>
+<p class="links"><a href="/login">{{t "Already have an account? Sign in"}}</a></p>
+</form>
+</section>{{end}}

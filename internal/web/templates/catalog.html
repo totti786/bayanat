@@ -1,0 +1,17 @@
+{{define "title"}}{{t "Catalog"}}{{end}}
+{{define "main"}}{{$x := .D.X}}<header class="head">{{template "h1" "Catalog"}}</header>
+<div class="cols{{if .C.CanWrite}} wide-first{{end}}">
+<section class="sheet flush">{{if .D.Products}}<table class="list"><thead><tr><th scope="col">{{t "Name"}}</th><th scope="col" class="wide">{{t "Details"}}</th><th scope="col" class="n">{{t "Tax"}}</th><th scope="col" class="n">{{t "Price"}}</th>{{if .C.CanWrite}}<th><span class="sr">{{t "Edit"}}</span></th>{{end}}</tr></thead><tbody>
+{{range .D.Products}}<tr{{if eq .ID $x.ID}} class="now"{{end}}><td class="key"><bdi>{{name .Name .NameAr}}</bdi>{{if and .NameAr (ne .Name .NameAr)}}<small><bdi>{{if eq $.C.Lang "ar"}}{{.Name}}{{else}}{{.NameAr}}{{end}}</bdi></small>{{end}}</td><td class="wide soft"><bdi>{{.Description}}</bdi></td><td class="n">{{with .TaxRate}}{{pct .}}{{end}}</td><td class="n">{{money .UnitPrice $.C.Org.DefaultCurrency}}</td>
+{{if $.C.CanWrite}}<td class="n"><a href="/catalog?edit={{.ID}}#edit">{{t "Edit"}}</a></td>{{end}}</tr>{{end}}</tbody></table>
+{{else}}<p class="empty">{{t "Add what you sell often, and put it on an invoice with one click."}}</p>{{end}}</section>
+{{if .C.CanWrite}}<div class="stack" id="edit"><form class="sheet" method="post" action="/catalog{{with $x.ID}}/{{.}}{{end}}">
+<h2>{{if $x.ID}}{{t "Edit item"}}{{else}}{{t "Add an item"}}{{end}}</h2>{{template "badform" .D.Err}}
+{{template "field" dict "L" "Name" "N" "name" "V" $x.Name "Err" .D.Err}}
+{{template "field" dict "L" "Name in Arabic" "N" "nameAr" "V" $x.NameAr "Dir" "rtl" "Lang" "ar" "Err" .D.Err}}
+{{template "area" dict "L" "Details" "N" "description" "V" $x.Description "Rows" 2 "Err" .D.Err}}
+<div class="two"><div class="field"><label for="f-price">{{t "Price in %s" .C.Org.DefaultCurrency}}</label><input id="f-price" name="price" value="{{.D.Price}}" inputmode="decimal" dir="ltr"{{template "inv" dict "N" "price" "Err" .D.Err}}>{{template "err" dict "N" "price" "Err" .D.Err}}</div>
+{{template "field" dict "L" "Rate (%)" "N" "taxRate" "V" (rate $x.TaxRate) "Mode" "decimal" "Dir" "ltr" "Err" .D.Err}}</div>
+<p class="buttons"><button class="btn primary">{{t "Save"}}</button>{{if $x.ID}}<a class="btn quiet" href="/catalog">{{t "Back"}}</a>{{end}}</p></form>
+{{if $x.ID}}<section class="sheet more"><details class="act"><summary>{{t "Remove from the catalog"}}</summary><form method="post" action="/catalog/{{$x.ID}}/delete"><p class="soft">{{t "Invoices that already use it keep their lines."}}</p><button class="btn danger">{{t "Remove"}}</button></form></details></section>{{end}}</div>{{end}}
+</div>{{end}}

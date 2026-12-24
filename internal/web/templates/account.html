@@ -1,0 +1,19 @@
+{{define "title"}}{{t "Your account"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Your account"}}
+<form method="post" action="/logout"><button class="btn">{{t "Sign out"}}</button></form></header>
+<div class="cols">
+<form class="sheet" method="post" action="/account/password">
+<h2>{{t "Change your password"}}</h2>
+{{template "badform" .D.Err}}
+{{template "field" dict "L" "Current password" "N" "current" "V" "" "Type" "password" "Dir" "ltr" "Auto" "current-password" "Err" .D.Err "Req" true}}
+{{template "field" dict "L" "New password" "N" "password" "V" "" "Type" "password" "Dir" "ltr" "Auto" "new-password" "Hint" "At least 8 characters" "Err" .D.Err "Req" true}}
+<button class="btn primary">{{t "Change password"}}</button>
+</form>
+<section class="sheet">
+<h2>{{t "You"}}</h2>
+<dl class="facts"><div><dt>{{t "Name"}}</dt><dd><bdi>{{.C.User.Name}}</bdi></dd></div><div><dt>{{t "Email"}}</dt><dd dir="ltr">{{.C.User.Email}}</dd></div></dl>
+<h2>{{t "Your companies"}}</h2>
+<ul class="plain">{{range .C.Companies}}<li><bdi>{{name .Name .NameAr}}</bdi><small>{{role .Role}}</small></li>{{end}}</ul>
+<p><a class="btn" href="/companies/new">{{t "Add a company"}}</a></p>
+</section>
+</div>{{end}}

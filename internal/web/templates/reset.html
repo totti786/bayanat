@@ -1,0 +1,14 @@
+{{define "title"}}{{t "Choose a new password"}}{{end}}
+{{define "main"}}<section class="door">
+{{if .D.Valid}}<form class="sheet" method="post" action="/reset-password">
+{{template "h1" "Choose a new password"}}
+{{template "badform" .D.Err}}
+<input type="hidden" name="token" value="{{.D.Token}}">
+{{template "field" dict "L" "New password" "N" "password" "V" "" "Type" "password" "Dir" "ltr" "Auto" "new-password" "Hint" "At least 8 characters" "Err" .D.Err "Req" true}}
+<button class="btn primary">{{t "Change password"}}</button>
+</form>{{else}}<div class="sheet">
+{{template "h1" "Choose a new password"}}
+<p>{{t "This link has expired or was already used."}}</p>
+<p><a class="btn primary" href="/forgot-password">{{t "Ask for a new link"}}</a></p>
+</div>{{end}}
+</section>{{end}}

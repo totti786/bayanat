@@ -1,0 +1,5 @@
+{{define "settingsnav"}}<nav class="pick tabs" aria-label="{{t "Settings"}}">
+<a href="/settings"{{if eq .C.Path "/settings"}} aria-current="page"{{end}}>{{t "Company and documents"}}</a>
+<a href="/settings/team"{{if .C.In "/settings/team"}} aria-current="page"{{end}}>{{t "Team"}}</a>
+<a href="/settings/signature"{{if .C.In "/settings/signature"}} aria-current="page"{{end}}>{{t "Digital signature"}}</a>
+<a href="/settings/audit"{{if .C.In "/settings/audit"}} aria-current="page"{{end}}>{{t "Activity"}}</a></nav>{{end}}

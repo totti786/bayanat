@@ -480,3 +480,8 @@ func (s *Store) AcceptInvite(ctx context.Context, token string, u *User) (orgID 
 	})
 	return
 }
+
+// Users counts everyone with an account.
+func (s *Store) Users(ctx context.Context) (n int, err error) {
+	return n, s.db.QueryRowContext(ctx, `SELECT count(*) FROM "User"`).Scan(&n)
+}

@@ -1,0 +1,15 @@
+{{define "title"}}{{t "Team"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Team"}}</header>{{template "settingsnav" .}}
+<div class="cols wide-first"><div class="stack">
+<section class="sheet flush"><h2>{{t "Members"}}</h2><table class="list"><tbody>{{range .D.Members}}<tr><td class="key"><bdi>{{.Name}}</bdi><small dir="ltr">{{.Email}}</small></td>
+{{if eq .ID $.C.User.ID}}<td>{{role .Role}}</td><td class="n soft">{{t "You"}}</td>{{else}}<td><form method="post" action="/settings/team/{{.ID}}/role"><label class="sr" for="r-{{.ID}}">{{t "Role"}}</label><select id="r-{{.ID}}" name="role" data-submit>{{$m := .}}{{range $.D.Roles}}<option value="{{.}}"{{if eq . $m.Role}} selected{{end}}>{{role .}}</option>{{end}}</select><noscript><button class="btn">{{t "Save"}}</button></noscript></form></td>
+<td class="acts"><details class="mini"><summary aria-label="{{t "Remove"}}">{{icon "x"}}</summary><form method="post" action="/settings/team/{{.ID}}/remove"><button class="btn danger">{{t "Remove from the team"}}</button></form></details></td>{{end}}</tr>{{end}}</tbody></table></section>
+{{if .D.Invites}}<section class="sheet flush"><h2>{{t "Waiting to join"}}</h2><table class="list"><tbody>{{range .D.Invites}}<tr><td class="key" dir="ltr">{{.Email}}</td><td>{{role .Role}}</td><td class="wide soft">{{t "Until %s" (date .ExpiresAt)}}</td><td class="acts"><form method="post" action="/settings/team/invites/{{.ID}}/revoke"><button class="btn quiet">{{t "Withdraw"}}</button></form></td></tr>{{end}}</tbody></table></section>{{end}}</div>
+<form class="sheet" method="post" action="/settings/team/invite"><h2>{{t "Invite someone"}}</h2>
+{{if .D.Link}}<p class="ok">{{icon "check"}}<span>{{t "Send this link to %s. It works for 7 days." (ltr .D.Email)}}</span></p><div class="copy"><label class="sr" for="link">{{t "Invitation link"}}</label><input id="link" readonly dir="ltr" value="{{.D.Link}}"><button class="btn" type="button" data-copy="link" data-done="{{t "Copied"}}">{{t "Copy link"}}</button></div>{{end}}
+{{template "field" dict "L" "Email" "N" "email" "V" (or (and (not .D.Link) .D.Email) "") "Type" "email" "Dir" "ltr" "Err" .D.Err "Req" true}}
+<fieldset class="field options"><legend>{{t "Role"}}</legend>
+<label class="check"><input type="radio" name="role" value="accountant" checked><span>{{role "accountant"}}<small>{{t "Creates and sends documents, records payments"}}</small></span></label>
+<label class="check"><input type="radio" name="role" value="viewer"><span>{{role "viewer"}}<small>{{t "Looks and downloads, changes nothing"}}</small></span></label>
+<label class="check"><input type="radio" name="role" value="admin"><span>{{role "admin"}}<small>{{t "Everything, including settings and the team"}}</small></span></label></fieldset>
+<button class="btn primary">{{t "Invite"}}</button></form></div>{{end}}

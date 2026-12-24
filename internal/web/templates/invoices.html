@@ -1,0 +1,21 @@
+{{define "title"}}{{t "Invoices"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Invoices"}}
+<div class="tools"><a class="btn quiet" href="/api/export/invoices">{{t "Export CSV"}}</a>{{if .C.CanWrite}}<a class="btn" href="/invoices/new?kind=quote">{{t "New quote"}}</a><a class="btn primary" href="/invoices/new">{{t "New invoice"}}</a>{{end}}</div></header>
+<section class="sheet flush">
+<form class="filters" action="/invoices" hx-get="/invoices" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input delay:250ms from:#q, change, submit" hx-sync="this:replace">
+<label class="search">{{icon "search"}}<span class="sr">{{t "Search"}}</span><input id="q" type="search" name="q" value="{{.D.F.Search}}" placeholder="{{t "Number or client"}}"></label>
+<fieldset class="pick"><legend class="sr">{{t "Status"}}</legend>
+<label><input type="radio" name="status" value=""{{if not .D.F.Status}} checked{{end}}><span>{{t "All"}}</span></label>
+<label><input type="radio" name="status" value="open"{{if eq .D.F.Status "open"}} checked{{end}}><span>{{t "Unpaid"}}</span></label>
+{{range .D.Statuses}}<label><input type="radio" name="status" value="{{.}}"{{if eq . $.D.F.Status}} checked{{end}}><span>{{status .}}</span></label>{{end}}</fieldset>
+<label class="sr" for="kind">{{t "Type"}}</label><select id="kind" name="kind"><option value="">{{t "All types"}}</option>{{range .D.Kinds}}<option value="{{.}}"{{if eq . $.D.F.Kind}} selected{{end}}>{{kind .}}</option>{{end}}</select>
+<noscript><button class="btn">{{t "Search"}}</button></noscript>
+</form>
+{{template "results" .}}
+</section>{{end}}
+{{define "results"}}<div id="results">
+{{if .D.Rows}}<table class="list rows">{{template "invoicehead"}}<tbody>{{template "invoicerows" .D.Rows}}</tbody></table>
+<footer class="foot"><span>{{count .D.P.Total "document"}}</span>{{template "pager" .D.P}}</footer>
+{{else if .D.Filtered}}<p class="empty">{{t "Nothing matches. Try another status or a shorter search."}}</p>
+{{else}}<div class="empty"><p>{{t "No documents yet."}}</p>{{if .C.CanWrite}}<a class="btn primary" href="/invoices/new">{{t "Write the first invoice"}}</a>{{end}}</div>{{end}}
+</div>{{end}}
