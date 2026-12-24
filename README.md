@@ -121,8 +121,9 @@ Then:
    able to join. Invitations keep working.
 
 Everything lives in one SQLite file. Backups are in the `backups` folder beside
-it; copy them to another machine now and then. To restore one, stop the app and
-put the copy in place of the database.
+it; copy them to another machine now and then. To restore one, stop the app,
+delete any `-wal` and `-shm` files next to the database, and put the copy in the
+database's place.
 
 ## Coming from the Next.js version
 
@@ -140,8 +141,7 @@ docker exec bayanat cp -r /app/public/logos /data/logos
 
 The new version moves them into the database when it starts.
 
-To go back, stop the app, put the `.bak` file in place of the database and start
-the old image.
+To go back, restore the `.bak` file the same way and start the old version.
 
 ## Work on it
 
