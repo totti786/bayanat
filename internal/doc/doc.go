@@ -50,6 +50,20 @@ func ValidLang(l string) string {
 	return English
 }
 
+// Resolve maps a stored style and language to current ones. The original app
+// had a "bilingual" template where there are now bilingual languages.
+func Resolve(style, lang string) (string, string) {
+	if style == "bilingual" {
+		switch lang {
+		case English:
+			lang = EnglishArabic
+		case Arabic:
+			lang = ArabicEnglish
+		}
+	}
+	return Find(style).ID, ValidLang(lang)
+}
+
 // Input is everything a document needs.
 type Input struct {
 	Org     *invoice.Org
@@ -95,12 +109,8 @@ type picture struct {
 
 // Render lays the document out in the invoice's style.
 func Render(in Input) *draw.Document {
-	st := Find(in.Invoice.Template)
-	lang := in.Invoice.Lang
-	if in.Invoice.Template == "bilingual" && (lang == English || lang == Arabic) {
-		// Documents made with the original bilingual template.
-		lang = map[string]string{English: EnglishArabic, Arabic: ArabicEnglish}[lang]
-	}
+	style, lang := Resolve(in.Invoice.Template, in.Invoice.Lang)
+	st := Find(style)
 	if in.Now.IsZero() {
 		in.Now = time.Now()
 	}
