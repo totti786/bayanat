@@ -1,0 +1,24 @@
+{{define "title"}}{{name .D.X.Name .D.X.NameAr}}{{end}}
+{{define "main"}}{{$x := .D.X}}<header class="head"><div><p class="crumb"><a href="/clients">{{t "Clients"}}</a></p>
+<h1><bdi>{{name $x.Name $x.NameAr}}</bdi>{{if and $x.NameAr (ne $x.Name $x.NameAr)}} <span class="alt"><bdi>{{if eq .C.Lang "ar"}}{{$x.Name}}{{else}}{{$x.NameAr}}{{end}}</bdi></span>{{end}}</h1></div>
+{{if .C.CanWrite}}<div class="tools"><a class="btn" href="/clients/{{$x.ID}}/edit">{{t "Edit"}}</a><a class="btn primary" href="/invoices/new?client={{$x.ID}}">{{t "New invoice"}}</a></div>{{end}}</header>
+<div class="cols wide-first"><div class="stack">
+<section class="sheet flush"><h2>{{t "Documents"}}</h2>
+{{if .D.Rows}}<table class="list rows same cards">{{template "invoicehead"}}<tbody>{{template "invoicerows" .D.Rows}}</tbody></table>{{else}}<p class="empty">{{t "Nothing for this client yet."}}</p>{{end}}</section>
+{{if .D.Statement}}<section class="sheet flush"><header class="with"><h2>{{t "Statement of account"}}</h2><a class="btn quiet" href="/api/export/statement?clientId={{$x.ID}}">{{t "Export CSV"}}</a></header>
+<table class="list cards"><thead><tr><th scope="col">{{t "Date"}}</th><th scope="col">{{t "Entry"}}</th><th scope="col" class="n">{{t "Charged"}}</th><th scope="col" class="n">{{t "Paid"}}</th><th scope="col" class="n">{{t "Balance"}}</th></tr></thead><tbody>
+{{range .D.Statement}}<tr><td class="key">{{date .Date}}</td><td class="top"><a href="/invoices/{{.ID}}">{{if eq .Kind "invoice"}}{{t "Invoice"}}{{else if eq .Kind "payment"}}{{t "Payment"}}{{else}}{{t "Credit"}}{{end}} <bdi>{{.Number}}</bdi></a></td><td class="n top end">{{if .Charge}}{{amount .Charge .Currency}}{{end}}</td><td class="n top end"{{if .Paid}} data-label="{{t "Paid"}}"{{end}}>{{if .Paid}}{{amount .Paid .Currency}}{{end}}</td><td class="n end" data-label="{{t "Balance"}}">{{money .Balance .Currency}}</td></tr>{{end}}</tbody></table></section>{{end}}
+</div><div class="stack">
+<section class="sheet"><h2>{{t "Account"}}</h2><dl class="facts sums">
+<div class="total"><dt>{{t "Owes you"}}</dt><dd>{{range .D.Owed}}<div>{{money .Amount .Currency}}</div>{{else}}{{t "Nothing"}}{{end}}</dd></div>
+{{if .D.Late}}<div class="late"><dt>{{t "Late"}}</dt><dd>{{range .D.Late}}<div>{{money .Amount .Currency}}</div>{{end}}</dd></div>{{end}}
+{{if .D.Billed}}<div><dt>{{t "Invoiced so far"}}</dt><dd>{{range .D.Billed}}<div>{{money .Amount .Currency}}</div>{{end}}</dd></div>{{end}}</dl></section>
+<section class="sheet"><h2>{{t "Details"}}</h2><dl class="facts">
+{{with $x.Email}}<div><dt>{{t "Email"}}</dt><dd><a href="mailto:{{.}}" dir="ltr">{{.}}</a></dd></div>{{end}}
+{{with $x.Phone}}<div><dt>{{t "Phone"}}</dt><dd dir="ltr">{{.}}</dd></div>{{end}}
+{{with name $x.Address $x.AddressAr}}<div><dt>{{t "Address"}}</dt><dd>{{range lines .}}<div><bdi>{{.}}</bdi></div>{{end}}</dd></div>{{end}}
+{{with $x.TaxID}}<div><dt>{{t "Tax number"}}</dt><dd dir="ltr">{{.}}</dd></div>{{end}}
+<div><dt>{{t "Language"}}</dt><dd>{{docLang $x.Language}}</dd></div>
+<div><dt>{{t "Pays within"}}</dt><dd>{{count $x.PaymentTerms "day"}}</dd></div></dl></section>
+{{if and .C.CanWrite (not .D.Rows)}}<section class="sheet more"><details class="act"><summary>{{t "Delete"}}</summary><form method="post" action="/clients/{{$x.ID}}/delete"><p class="soft">{{t "The client is gone for good."}}</p><button class="btn danger">{{t "Delete client"}}</button></form></details></section>{{end}}
+</div></div>{{end}}

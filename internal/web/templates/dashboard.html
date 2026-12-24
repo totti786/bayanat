@@ -1,0 +1,48 @@
+{{define "title"}}{{t "Overview"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Overview"}}
+{{if .C.CanWrite}}<div class="tools"><a class="btn" href="/invoices/new?kind=quote">{{t "New quote"}}</a><a class="btn primary" href="/invoices/new">{{t "New invoice"}}</a></div>{{end}}</header>
+{{if .D.Empty}}<section class="sheet start">
+<h2>{{t "Three steps to your first invoice"}}</h2>
+<ol class="steps">
+<li{{if not .D.Setup}} class="did"{{end}}><div><b>{{t "Add your company details"}}</b><p>{{t "Address, tax number and bank details appear on every document."}}</p></div>{{if .C.IsAdmin}}<a class="btn" href="/settings">{{t "Open settings"}}</a>{{end}}</li>
+<li><div><b>{{t "Choose a style"}}</b><p>{{t "See your own name on every design, in Arabic, English or both."}}</p></div><a class="btn" href="/styles">{{t "See the styles"}}</a></li>
+<li><div><b>{{t "Write an invoice"}}</b><p>{{t "The preview beside the form is exactly what your client receives."}}</p></div>{{if .C.CanWrite}}<a class="btn primary" href="/invoices/new">{{t "New invoice"}}</a>{{end}}</li>
+</ol></section>{{else}}
+<section class="sheet owed">
+<div class="big"><h2>{{t "Owed to you"}}</h2>
+<p class="figure">{{money .D.Owed .D.Currency}}</p>
+<p>{{if .D.LateCount}}<a href="/invoices?status=overdue">{{t "%s of it is late, on %s" (money .D.Late .D.Currency) (count .D.LateCount "invoice")}}</a>{{else if .D.OpenCount}}{{t "Nothing is late"}}{{else}}{{t "Everything you issued is paid"}}{{end}}</p>
+{{if .D.Missing}}<p class="soft">{{t "Amounts in %s are left out: no exchange rate is available right now." (ltr .D.Missing)}}</p>{{else if .D.Foreign}}<p class="soft">{{t "Converted to %s at today's rates" .D.Currency}}</p>{{end}}</div>
+<table class="ages"><caption class="sr">{{t "How late the money is"}}</caption><tbody>{{range $i, $a := .D.Ages}}<tr><th scope="row">{{t $a.Label}}</th>
+<td class="track"><svg aria-hidden="true" class="age a{{$i}}"><rect class="bg" width="100%" height="100%" rx="4"/>{{if $a.Share}}<rect class="fill" width="{{$a.Share | tenth}}%" height="100%" rx="4"{{if eq $.C.Dir "rtl"}} x="{{sub 1000 $a.Share | tenth}}%"{{end}}/>{{end}}</svg></td>
+<td class="n">{{money $a.Amount $.D.Currency}}</td></tr>{{end}}</tbody></table>
+</section>
+
+<section class="sheet flow">
+<header><h2>{{t "Invoiced and received"}}</h2>
+<p class="legend"><span class="k1">{{t "Invoiced"}}</span><span class="k2">{{t "Received"}}</span><span class="soft">{{t "%s, last 12 months" .D.Currency}}</span></p></header>
+{{if .D.HasMonths}}<div class="chart" data-chart><div class="scale" aria-hidden="true">{{range .D.Scale}}<span>{{short . $.D.Currency}}</span>{{end}}</div>
+<ol class="columns">{{range .D.Months}}<li tabindex="0" data-tip aria-label="{{month .Start.Month}} {{num .Start.Year}}: {{t "Invoiced"}} {{money .Billed $.D.Currency}}, {{t "Received"}} {{money .Received $.D.Currency}}">
+<svg aria-hidden="true">{{template "column" dict "C" "c1" "X" "0" "H" .BilledH}}{{template "column" dict "C" "c2" "X" "52%" "H" .RecvH}}</svg>
+<span class="m">{{month .Start.Month}}</span>
+<div class="tip" hidden><b>{{month .Start.Month}} {{num .Start.Year}}</b><p class="k1">{{money .Billed $.D.Currency}} <small>{{t "Invoiced"}}</small></p><p class="k2">{{money .Received $.D.Currency}} <small>{{t "Received"}}</small></p></div></li>{{end}}</ol></div>
+<details class="astable"><summary>{{t "Show as a table"}}</summary><table class="list"><thead><tr><th scope="col">{{t "Month"}}</th><th scope="col" class="n">{{t "Invoiced"}}</th><th scope="col" class="n">{{t "Received"}}</th></tr></thead><tbody>{{range .D.Months}}<tr><th scope="row">{{month .Start.Month}} {{num .Start.Year}}</th><td class="n">{{amount .Billed $.D.Currency}}</td><td class="n">{{amount .Received $.D.Currency}}</td></tr>{{end}}</tbody></table></details>
+{{else}}<p class="empty">{{t "Issue your first invoice and its month appears here."}}</p>{{end}}
+</section>
+
+<div class="cols wide-first">
+<section class="sheet flush"><h2>{{t "Needs your attention"}}</h2>
+{{if .D.Attention}}<table class="list rows cards">{{template "invoicehead"}}<tbody>{{template "invoicerows" .D.Attention}}</tbody></table>
+{{if gt .D.AttentionAll (len .D.Attention)}}<p class="more"><a href="/invoices?status=open">{{t "See all unpaid invoices"}}</a></p>{{end}}
+{{else}}<p class="empty">{{t "No invoice is late or due within a week."}}</p>{{end}}</section>
+<div class="stack">
+<section class="sheet flush"><h2>{{t "Who owes you"}}</h2>
+{{if .D.Debtors}}<ul class="pairs">{{range .D.Debtors}}<li><a href="/clients/{{.ID}}"><bdi>{{name .Name .NameAr}}</bdi></a><span class="n">{{range .Owed.List}}<div>{{money .Amount .Currency}}</div>{{end}}{{range .Late.List}}<small class="late">{{t "%s late" (money .Amount .Currency)}}</small>{{end}}</span></li>{{end}}</ul>
+{{else}}<p class="empty">{{t "Nobody, at the moment."}}</p>{{end}}</section>
+{{if .D.Drafts}}<section class="sheet flush"><h2>{{t "Unfinished drafts"}}</h2>
+<ul class="pairs">{{range .D.Drafts}}<li><a href="/invoices/{{.ID}}"><bdi>{{name .Client.Name .Client.NameAr}}</bdi></a><span class="soft">{{date .IssueDate}}</span></li>{{end}}</ul>
+{{if gt .D.DraftCount (len .D.Drafts)}}<p class="more"><a href="/invoices?status=draft">{{t "See all %s" (count .D.DraftCount "draft")}}</a></p>{{end}}</section>{{end}}
+</div></div>{{end}}{{end}}
+
+{{/* A bar with a rounded top and a square foot. */}}
+{{define "column"}}<svg class="{{.C}}" x="{{.X}}" width="48%" height="100%"><rect width="100%" rx="4" y="{{rest .H}}%" height="{{tenth .H}}%"/><rect width="100%" y="{{rest (half .H)}}%" height="{{tenth (half .H)}}%"/></svg>{{end}}

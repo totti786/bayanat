@@ -1,0 +1,19 @@
+{{define "title"}}{{t "Privacy"}}{{end}}
+{{define "main"}}<article class="sheet prose">
+{{template "h1" "Privacy"}}
+{{if eq .C.Lang "ar"}}
+<p>تحفظ بينات ما تُدخله من عملاء وفواتير وعروض أسعار ومدفوعات لتقديم الخدمة. لا نبيع بياناتك.</p>
+<h2>ما الذي نحفظه</h2><p>بيانات الحساب وتفاصيل الشركة والعملاء والمستندات والمدفوعات والشعارات وسجل النشاط والملفات الموقّعة. لا تُحفظ كلمات المرور بصورتها الأصلية أبداً.</p>
+<h2>ملفات تعريف الارتباط</h2><p>نستخدم ملفات تعريف لإبقائك مسجّلاً، ولتذكّر اللغة والشركة التي تعمل عليها. لا توجد ملفات إعلانية أو تتبّع من أطراف أخرى.</p>
+<h2>روابط المشاركة</h2><p>كل من يملك رابط المستند يستطيع عرضه وتنزيله والتحقق من توقيعه دون حساب. تعمل الروابط مدة 90 يوماً.</p>
+<h2>المدفوعات</h2><p>أنت من يسجّل المدفوعات. لا نعالج بطاقات ولا نحوّل أموالاً.</p>
+<h2>بياناتك لك</h2><p>يمكنك تصدير بياناتك بصيغة CSV متى شئت، أو طلب حذفها من مسؤول الحساب.</p>
+{{else}}
+<p>Bayanat keeps what you enter (clients, invoices, quotes and payments) to provide the service. We do not sell your data.</p>
+<h2>What we keep</h2><p>Account details, company and client details, documents, payments, logos, an activity log and signed files. Passwords are never kept in readable form.</p>
+<h2>Cookies</h2><p>Cookies keep you signed in and remember your language and the company you are working in. There are no advertising or third-party cookies.</p>
+<h2>Shared links</h2><p>Anyone with a document's link can view it, download it and check its signature without an account. Links work for 90 days.</p>
+<h2>Payments</h2><p>You record payments yourself. We do not process cards or move money.</p>
+<h2>Your data is yours</h2><p>Export it as CSV whenever you like, or ask your account administrator to delete it.</p>
+{{end}}
+</article>{{end}}

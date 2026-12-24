@@ -1,0 +1,14 @@
+{{define "title"}}{{t "Check a signature"}}{{end}}
+{{define "main"}}<section class="door"><div class="sheet">
+{{template "h1" "Check a signature"}}
+{{if .D.I}}<p>{{kind .D.I.Kind}} <bdi>{{.D.I.Number}}</bdi>, <bdi>{{name .D.Org.Name .D.Org.NameAr}}</bdi></p>{{end}}
+{{with .D.Result}}{{if .Valid}}<div class="verdict good">{{icon "seal"}}<div><b>{{t "This file is unchanged"}}</b><p>{{t "Not one byte differs from what was signed."}}</p></div></div>
+<dl class="facts"><div><dt>{{t "Signed by"}}</dt><dd><bdi>{{.Signer}}</bdi></dd></div>{{if not .Time.IsZero}}<div><dt>{{t "Signed on"}}</dt><dd>{{when .Time}}</dd></div>{{end}}</dl>
+<p class="soft">{{t "The name is the one on the signer's certificate. Make sure you know the certificate is theirs."}}</p>
+{{else if eq .Problem "unsigned"}}<div class="verdict">{{icon "warn"}}<div><b>{{t "This file is not signed"}}</b><p>{{t "Nobody has sealed it, so changes cannot be detected."}}</p></div></div>
+{{else}}<div class="verdict no">{{icon "warn"}}<div><b>{{t "Do not trust this file"}}</b><p>{{if eq .Problem "altered"}}{{t "It was changed after it was signed."}}{{else if eq .Problem "extended"}}{{t "Something was added after it was signed."}}{{else}}{{t "Its signature is damaged and cannot be read."}}{{end}}</p></div></div>{{end}}
+{{else}}{{if .D.I}}<div class="verdict">{{icon "warn"}}<div><b>{{t "This document is not signed"}}</b><p>{{t "Nobody has sealed it, so changes cannot be detected."}}</p></div></div>{{end}}{{end}}
+{{if .D.Bad}}<p class="flash bad" role="alert">{{icon "warn"}}<span>{{t "Choose a PDF file of up to 20 MB"}}</span></p>{{end}}
+<form method="post" action="/verify" enctype="multipart/form-data"><div class="field"><label for="f-file">{{if .D.I}}{{t "Check your own copy of the PDF"}}{{else}}{{t "Choose the PDF you received"}}{{end}}</label><input id="f-file" type="file" name="file" accept="application/pdf,.pdf" required></div><button class="btn primary">{{t "Check the file"}}</button></form>
+{{if .D.I}}<p class="links"><a href="/share/{{.D.Token}}">{{t "Back to the document"}}</a></p>{{end}}
+</div></section>{{end}}

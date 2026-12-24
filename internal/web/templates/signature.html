@@ -1,0 +1,13 @@
+{{define "title"}}{{t "Digital signature"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Digital signature"}}</header>{{template "settingsnav" .}}
+{{with .D.Bad}}<p class="flash bad" role="alert">{{icon "warn"}}<span>{{.}}</span></p>{{end}}
+<div class="cols"><section class="sheet">
+{{if .D.Cert}}<h2>{{t "Your certificate"}}</h2><dl class="facts"><div><dt>{{t "Issued to"}}</dt><dd><bdi>{{.D.Cert.Subject.CommonName}}</bdi></dd></div><div><dt>{{t "Issued by"}}</dt><dd><bdi>{{if .D.Self}}{{t "Yourself"}}{{else}}{{.D.Cert.Issuer.CommonName}}{{end}}</bdi></dd></div><div><dt>{{t "Valid until"}}</dt><dd>{{date .D.Cert.NotAfter}}</dd></div></dl>
+{{if .D.Self}}<p class="soft">{{t "PDF readers will confirm that a file is unchanged, and note that they do not know the signer. For a name they recognise, use a certificate from a licensed authority."}}</p>{{end}}
+<details class="act"><summary>{{t "Remove certificate"}}</summary><form method="post" action="/settings/signature/remove"><p class="soft">{{t "Documents already signed stay valid."}}</p><button class="btn danger">{{t "Remove certificate"}}</button></form></details>
+{{else}}<h2>{{t "Create a certificate"}}</h2><p>{{t "Ready in a second and good for ten years. Clients can check on your page that a PDF is unchanged."}}</p>
+<form method="post" action="/settings/signature/generate"><button class="btn primary">{{t "Create a certificate"}}</button></form>{{end}}</section>
+<section class="sheet"><details class="act"{{if .D.Open}} open{{end}}><summary>{{t "Use a certificate from an authority"}}</summary><form method="post" action="/settings/signature">
+{{template "area" dict "L" "Certificate (PEM)" "N" "cert" "V" .D.CertPEM "Rows" 6 "Dir" "ltr"}}
+{{template "area" dict "L" "Private key (PEM)" "N" "key" "V" "" "Rows" 6 "Dir" "ltr"}}
+<button class="btn primary">{{t "Save certificate"}}</button></form></details></section></div>{{end}}

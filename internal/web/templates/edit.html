@@ -1,0 +1,69 @@
+{{define "title"}}{{if .D.I.ID}}{{t "Edit draft"}}{{else if eq .D.I.Kind "quote"}}{{t "New quote"}}{{else}}{{t "New invoice"}}{{end}}{{end}}
+{{define "main"}}{{$i := .D.I}}<header class="head">
+{{if $i.ID}}{{template "h1" "Edit draft"}}{{else if eq $i.Kind "quote"}}{{template "h1" "New quote"}}{{else}}{{template "h1" "New invoice"}}{{end}}</header>
+<form id="editor" class="desk edit" method="post" action="/invoices{{with $i.ID}}/{{.}}{{end}}" novalidate
+ hx-post="/invoices/preview" hx-trigger="load, input delay:250ms, change delay:50ms, rows" hx-target="#preview" hx-sync="this:replace" data-editor>
+<div class="fields">
+{{template "badform" .D.Err}}
+<section class="sheet">
+<fieldset class="field seg"><legend>{{t "Type"}}</legend><div>
+<label><input type="radio" name="kind" value="invoice"{{if ne $i.Kind "quote"}} checked{{end}}><span>{{kind "invoice"}}</span></label>
+<label><input type="radio" name="kind" value="quote"{{if eq $i.Kind "quote"}} checked{{end}}><span>{{kind "quote"}}</span></label></div></fieldset>
+<div class="field"><label for="f-client">{{t "Client"}}</label>
+<div class="join"><select id="f-client" name="client"{{if err .D.Err "client"}} aria-invalid="true" aria-describedby="e-client"{{end}}><option value="">{{t "Choose a client"}}</option>{{range .D.Clients}}<option value="{{.ID}}" data-lang="{{.Language}}" data-currency="{{.Currency}}" data-terms="{{.PaymentTerms}}"{{if eq .ID $i.ClientID}} selected{{end}}>{{name .Name .NameAr}}</option>{{end}}</select><a class="btn" href="/clients/new?then=invoice">{{t "New client"}}</a></div>
+{{template "err" dict "N" "client" "Err" .D.Err}}</div>
+{{template "langs" dict "L" "Language" "N" "lang" "V" $i.Lang "List" .D.Langs}}
+<div class="three">
+{{template "field" dict "L" "Issue date" "N" "issueDate" "V" (day $i.IssueDate) "Type" "date" "Err" .D.Err}}
+{{template "field" dict "L" "Due date" "N" "dueDate" "V" (day $i.DueDate) "Type" "date" "Err" .D.Err "Class" "for-invoice"}}
+{{template "field" dict "L" "Valid until" "N" "expiryDate" "V" (day $i.ExpiryDate) "Type" "date" "Err" .D.Err "Class" "for-quote"}}
+{{template "currency" dict "L" "Currency" "N" "currency" "V" $i.Currency "List" .D.Currencies "Err" .D.Err}}
+</div></section>
+
+<section class="sheet lines"><h2>{{t "Lines"}}</h2>
+{{template "err" dict "N" "items" "Err" .D.Err}}
+<ol id="lines">{{range .D.Items}}{{template "line" .}}{{end}}</ol>
+<template id="line">{{template "line" .D.Blank}}</template>
+<p class="buttons"><button class="btn" type="button" data-add>{{icon "plus"}}<span>{{t "Add a line"}}</span></button>
+{{if .D.Products}}<label class="sr" for="from-catalog">{{t "Add from the catalog"}}</label><select id="from-catalog" data-catalog><option value="">{{t "Add from the catalog"}}</option>{{range .D.Products}}<option data-title="{{.Name}}" data-title-ar="{{.NameAr}}" data-description="{{.Description}}" data-price="{{plain .UnitPrice $.C.Org.DefaultCurrency}}" data-rate="{{rate .TaxRate}}">{{name .Name .NameAr}} ({{money .UnitPrice $.C.Org.DefaultCurrency}})</option>{{end}}</select>{{end}}</p>
+</section>
+
+<section class="sheet"><h2>{{t "Tax and discount"}}</h2>
+{{template "check" dict "N" "taxed" "V" .D.Taxed "L" "Charge tax"}}
+<div class="three for-tax">
+{{template "field" dict "L" "Tax name" "N" "taxName" "V" .D.TaxName}}
+{{template "field" dict "L" "Rate (%)" "N" "taxRate" "V" (rate .D.TaxRate) "Mode" "decimal" "Dir" "ltr" "Err" .D.Err}}
+{{template "check" dict "N" "taxInclusive" "V" $i.TaxInclusive "L" "Prices already include tax"}}
+</div>
+<div class="three">
+{{template "field" dict "L" "Discount" "N" "discount" "V" .D.Discount "Mode" "decimal" "Dir" "ltr" "Err" .D.Err}}
+<div class="field"><label for="f-discountType">{{t "Counted as"}}</label><select id="f-discountType" name="discountType"><option value="percentage">{{t "Percentage"}}</option><option value="fixed"{{if eq $i.DiscountType "fixed"}} selected{{end}}>{{t "Amount"}}</option></select></div>
+</div></section>
+
+<section class="sheet"><h2>{{t "Notes"}}</h2>
+{{template "area" dict "L" "Note" "N" "notes" "V" $i.Notes "Err" .D.Err "Class" "for-en"}}
+{{template "area" dict "L" "Note in Arabic" "N" "notesAr" "V" $i.NotesAr "Err" .D.Err "Class" "for-ar" "Dir" "rtl" "Lang" "ar"}}
+</section>
+
+<section class="sheet"><fieldset class="styles"><legend><h2>{{t "Style"}}</h2></legend><div class="strip">{{range .D.Styles}}<label><input type="radio" name="template" value="{{.ID}}"{{if eq .ID $i.Template}} checked{{end}}><span><img loading="lazy" src="/styles/{{.ID}}/{{$i.Lang}}?v={{$.D.Accent}}" data-style="{{.ID}}" data-v="{{$.D.Accent}}" width="595" height="842" alt=""><b>{{styleName .ID}}</b></span></label>{{end}}</div></fieldset></section>
+</div>
+<aside class="side"><div class="stick">
+<div id="preview" aria-live="off"><div class="papers"><div class="paper wait"></div></div></div>
+<div class="save"><button class="btn" name="then" value="save">{{t "Save draft"}}</button><button class="btn primary" name="then" value="issue">{{t "Save and issue"}}</button></div>
+</div></aside>
+</form>{{end}}
+
+{{define "line"}}<li class="line{{if .Err}} wrong{{end}}">
+<div class="what">
+<div class="for-en"><input name="itemTitle" value="{{.Title}}" aria-label="{{t "Title"}}" placeholder="Title"><textarea name="itemDescription" rows="1" aria-label="{{t "Details"}}" placeholder="Details">{{.Description}}</textarea></div>
+<div class="for-ar" lang="ar" dir="rtl"><input name="itemTitleAr" value="{{.TitleAr}}" aria-label="{{t "Title in Arabic"}}" placeholder="البند"><textarea name="itemDescriptionAr" rows="1" aria-label="{{t "Details in Arabic"}}" placeholder="التفاصيل">{{.DescriptionAr}}</textarea></div>
+</div>
+<div class="nums">
+<label><span>{{t "Quantity"}}</span><input name="itemQuantity" value="{{.Quantity}}" inputmode="decimal" dir="ltr"></label>
+<label><span>{{t "Price"}}</span><input name="itemPrice" value="{{.Price}}" inputmode="decimal" dir="ltr"></label>
+<label class="for-tax"><span>{{t "Tax %"}}</span><input name="itemRate" value="{{.Rate}}" inputmode="decimal" dir="ltr" placeholder="{{t "same"}}"></label>
+<div class="moves"><button class="icon" type="button" data-up aria-label="{{t "Move up"}}">{{icon "up"}}</button><button class="icon" type="button" data-remove aria-label="{{t "Remove line"}}">{{icon "x"}}</button></div>
+</div>{{with .Err}}<p class="err">{{.}}</p>{{end}}</li>{{end}}
+
+{{define "preview"}}<p class="sum"><span>{{t "Total"}}</span> <b>{{money .D.T.Total .D.I.Currency}}</b>{{if .D.T.Tax}} <small>{{t "including %s tax" (money .D.T.Tax .D.I.Currency)}}</small>{{end}}</p>
+<div class="papers">{{range .D.Pages}}<div class="paper">{{.}}</div>{{end}}{{if .D.More}}<p class="soft">{{t "And %s more" (count .D.More "page")}}</p>{{end}}</div>{{end}}

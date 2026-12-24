@@ -1,0 +1,14 @@
+{{define "title"}}{{t "Clients"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Clients"}}
+<div class="tools"><a class="btn quiet" href="/api/export/clients">{{t "Export CSV"}}</a>{{if .C.CanWrite}}<a class="btn primary" href="/clients/new">{{t "New client"}}</a>{{end}}</div></header>
+<section class="sheet flush">
+<form class="filters" action="/clients" hx-get="/clients" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input delay:250ms from:#q, submit" hx-sync="this:replace">
+<label class="search">{{icon "search"}}<span class="sr">{{t "Search"}}</span><input id="q" type="search" name="q" value="{{.D.Q}}" placeholder="{{t "Name, email or tax number"}}"></label></form>
+{{template "results" .}}</section>{{end}}
+{{define "results"}}<div id="results">{{if .D.Clients}}<table class="list rows"><thead><tr><th scope="col">{{t "Name"}}</th><th scope="col" class="wide">{{t "Contact"}}</th><th scope="col" class="wide">{{t "Language"}}</th><th scope="col" class="n">{{t "Owes you"}}</th></tr></thead><tbody>
+{{range .D.Clients}}<tr><td class="key"><a href="/clients/{{.ID}}"><bdi>{{name .Name .NameAr}}</bdi></a>{{if and .NameAr (ne .Name .NameAr)}}<small><bdi>{{if eq $.C.Lang "ar"}}{{.Name}}{{else}}{{.NameAr}}{{end}}</bdi></small>{{end}}</td>
+<td class="wide"><bdi>{{or .Email .Phone}}</bdi></td><td class="wide">{{docLang .Language}}</td>
+<td class="n">{{range $cur, $v := index $.D.Owed .ID}}<div>{{money $v $cur}}</div>{{end}}</td></tr>{{end}}</tbody></table>
+<footer class="foot"><span>{{count .D.P.Total "client"}}</span>{{template "pager" .D.P}}</footer>
+{{else if .D.Q}}<p class="empty">{{t "Nobody by that name. Try fewer letters."}}</p>
+{{else}}<div class="empty"><p>{{t "No clients yet."}}</p>{{if .C.CanWrite}}<a class="btn primary" href="/clients/new">{{t "Add the first client"}}</a>{{end}}</div>{{end}}</div>{{end}}

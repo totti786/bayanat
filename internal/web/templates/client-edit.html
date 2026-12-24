@@ -1,0 +1,19 @@
+{{define "title"}}{{if .D.X.ID}}{{t "Edit client"}}{{else}}{{t "New client"}}{{end}}{{end}}
+{{define "main"}}{{$x := .D.X}}<header class="head">{{if $x.ID}}{{template "h1" "Edit client"}}{{else}}{{template "h1" "New client"}}{{end}}</header>
+<form class="narrow" method="post" action="/clients{{with $x.ID}}/{{.}}{{end}}">
+{{template "badform" .D.Err}}
+{{if eq (.C.Query "then") "invoice"}}<input type="hidden" name="then" value="invoice">{{end}}
+<section class="sheet"><h2>{{t "Name and address"}}</h2><div class="two">
+{{template "field" dict "L" "Name" "N" "name" "V" $x.Name "Err" .D.Err}}
+{{template "field" dict "L" "Name in Arabic" "N" "nameAr" "V" $x.NameAr "Dir" "rtl" "Lang" "ar" "Err" .D.Err}}
+{{template "area" dict "L" "Address" "N" "address" "V" $x.Address "Err" .D.Err}}
+{{template "area" dict "L" "Address in Arabic" "N" "addressAr" "V" $x.AddressAr "Dir" "rtl" "Lang" "ar" "Err" .D.Err}}
+{{template "field" dict "L" "Email" "N" "email" "V" $x.Email "Type" "email" "Dir" "ltr" "Err" .D.Err}}
+{{template "field" dict "L" "Phone" "N" "phone" "V" $x.Phone "Type" "tel" "Dir" "ltr" "Hint" "With the country code, so WhatsApp links work" "Err" .D.Err}}
+{{template "field" dict "L" "Tax number" "N" "taxId" "V" $x.TaxID "Dir" "ltr" "Err" .D.Err}}</div></section>
+<section class="sheet"><h2>{{t "How you invoice them"}}</h2>
+{{template "langs" dict "L" "Language" "N" "language" "V" $x.Language "List" .D.Langs}}
+<div class="two">{{template "currency" dict "L" "Currency" "N" "currency" "V" $x.Currency "List" .D.Currencies "Err" .D.Err}}
+{{template "field" dict "L" "Days to pay" "N" "paymentTerms" "V" $x.PaymentTerms "Mode" "numeric" "Dir" "ltr" "Err" .D.Err}}</div></section>
+<p class="buttons"><button class="btn primary">{{t "Save client"}}</button><a class="btn quiet" href="/clients{{with $x.ID}}/{{.}}{{end}}">{{t "Back"}}</a></p>
+</form>{{end}}

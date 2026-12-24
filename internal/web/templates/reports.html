@@ -1,0 +1,17 @@
+{{define "title"}}{{t "Reports"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Reports"}}
+<div class="tools"><a class="btn quiet" href="/api/export/invoices">{{t "Invoices CSV"}}</a><a class="btn quiet" href="/api/export/payments">{{t "Payments CSV"}}</a><a class="btn quiet" href="/api/export/clients">{{t "Clients CSV"}}</a></div></header>
+{{template "results" .}}{{end}}
+{{define "results"}}<div id="results">
+<form class="filters loose" action="/reports" hx-get="/reports" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change delay:400ms, submit">
+<div class="pick">{{range .D.Presets}}<a href="/reports?from={{.From}}&to={{.To}}"{{if .On}} aria-current="true"{{end}}>{{t .Label}}</a>{{end}}</div>
+<div class="span"><label>{{t "From"}} <input type="date" name="from" value="{{.D.From}}"></label><label>{{t "To"}} <input type="date" name="to" value="{{.D.To}}"></label></div><noscript><button class="btn">{{t "Show"}}</button></noscript></form>
+{{range .D.Tables}}<section class="sheet flush"><h2>{{t "Tax charged in %s" .Currency}}</h2>{{$cur := .Currency}}
+<table class="list"><thead><tr><th scope="col">{{t "Rate"}}</th><th scope="col" class="n">{{t "Invoices"}}</th><th scope="col" class="n">{{t "Taxable"}}</th><th scope="col" class="n">{{t "Tax"}}</th></tr></thead><tbody>
+{{range .Rows}}<tr><th scope="row">{{if .Rate}}{{pct .Rate}}{{else}}{{t "No tax"}}{{end}}</th><td class="n">{{num .Count}}</td><td class="n">{{amount .Net $cur}}</td><td class="n">{{amount .Tax $cur}}</td></tr>{{end}}
+{{if .Credits.Count}}<tr><th scope="row">{{t "Credit notes"}}</th><td class="n">{{num .Credits.Count}}</td><td class="n">{{amount .Credits.Net $cur}}</td><td class="n">{{amount .Credits.Tax $cur}}</td></tr>{{end}}</tbody>
+<tfoot><tr><th scope="row">{{t "Total"}}</th><td class="n">{{num (add .Count .Credits.Count)}}</td><td class="n">{{amount .Net $cur}}</td><td class="n">{{amount .Tax $cur}}</td></tr></tfoot></table>
+{{if .Discount}}<p class="note">{{t "Discounts of %s were given on these invoices after tax, so they do not lower the taxable amount." (money .Discount $cur)}}</p>{{end}}</section>
+{{else}}<section class="sheet"><p class="empty">{{t "No invoices were issued in this period."}}</p></section>{{end}}
+<p class="soft">{{t "Counts issued invoices by issue date, paid or not. Drafts, quotes and cancelled documents are left out. Check with your accountant before filing."}}</p>
+</div>{{end}}

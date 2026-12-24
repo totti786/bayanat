@@ -1,0 +1,11 @@
+{{define "title"}}{{t "Add a company"}}{{end}}
+{{define "main"}}<section class="door">
+<form class="sheet" method="post" action="/companies">
+{{template "h1" "Add a company"}}
+{{template "badform" .D.Err}}
+<p>{{t "Each company has its own clients, numbering, logo and team."}}</p>
+{{template "field" dict "L" "Company name" "N" "name" "V" .D.V.name "Auto" "organization" "Err" .D.Err "Req" true}}
+{{template "currency" dict "L" "Currency you invoice in" "N" "currency" "V" .D.V.currency "List" .D.Currencies "Err" .D.Err}}
+<button class="btn primary">{{t "Add company"}}</button>
+</form>
+</section>{{end}}

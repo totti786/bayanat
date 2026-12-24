@@ -1,150 +1,157 @@
 <div align="center">
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="56" height="56" fill="none">
-  <rect x="1" y="1" width="30" height="30" rx="8" fill="#1d3836"/>
-  <rect x="8" y="12" width="4.5" height="10" rx="1.25" fill="#f8f7f2"/>
-  <rect x="14" y="8" width="4.5" height="14" rx="1.25" fill="#c09a4e"/>
-  <rect x="20" y="15" width="4.5" height="7" rx="1.25" fill="#f8f7f2"/>
-</svg>
+<img src="internal/web/static/icon.svg" width="56" alt="">
 
-# Bayanat — بينات
+# Bayanat بينات
 
-**Bilingual invoicing for Arabic and English.** Clients, invoices, quotes, payments, recurring billing, and pixel-perfect PDFs — in one workspace.
-
-`Next.js 16` · `TypeScript` · `Prisma 7` · `Playwright` · `Tailwind CSS v4`
+Invoicing for Arabic and English, in a single file you can run anywhere.
 
 </div>
 
----
+![The overview page](docs/screens/overview.webp)
 
-## ✨ Features
+Bayanat makes invoices, quotes and credit notes, tracks what you are owed, and
+turns each document into a PDF in English, Arabic, or both on one page. It is
+one Go program with everything inside: fonts, database, PDF engine and
+interface. There is no browser, Node.js or database server to install.
 
-### Billing core
-- **True bilingual documents** — one invoice, fully in English *or* Arabic (RTL), plus a **side-by-side bilingual** template showing both languages in a single PDF.
-- **Four premium PDF templates** — *Classic*, *Modern*, *Minimal*, and *Bilingual* — selectable per invoice, default set at the organization level.
-- **Gap-free invoice numbering** — drafts have no number; sending (or the recurring generator) reserves the next one inside a transaction. Numbers are never reused.
-- **Partial payments & derived statuses** — `draft → sent → partially_paid → paid`, plus automatic `overdue`. The PDF shows payment history and the balance due.
-- **Quotes** — create a quote with its own validity date, convert it to an invoice (payments unlock) or back.
-- **Configurable tax** — name, rate, and inclusive *or* exclusive, per organization, per invoice, even per line item. VAT IDs print on the document.
-- **VAT e-invoicing QR** — a GCC/ZATCA-compatible QR code (TLV base64) is embedded on every invoice that has a VAT ID.
+| | |
+| --- | --- |
+| Docker image | 10 MB to download |
+| Memory | 40 MB at rest, 100 MB while making 80 PDFs a second |
+| Start | well under a second |
+| One PDF | 10 to 25 ms |
 
-- **Credit notes** — issue a credit against any paid invoice; it creates a numbered credit-note document and reduces the invoice balance.
-- **Product catalog** — save reusable line items with prices and add them to invoices in one click.
-- **Reports & exports** — VAT summary by rate/period, plus invoices/payments/clients/statement CSV exports.
-- **Notifications** — in-app bell for invoice sent, payment received, signed, invites, and recurring generation.
-- **Audit log** — a record of who changed what (admin view).
-- **Multiple companies** — one account, switch between companies and create new ones.
+## Run it
 
-### Workflow & collaboration
-- **Shareable links & email delivery** — one click generates a signed 90-day link; with SMTP configured, the PDF is emailed to the client with the link. Clients can view/download without an account.
-- **Recurring invoices** — repeat any sent invoice (weekly/monthly/quarterly/yearly); a cron endpoint generates due invoices automatically with gap-free numbers.
-- **Team & roles** — invite members (admin/accountant/viewer), manage roles, and change your password.
-- **Client-aware defaults** — selecting a client auto-fills currency, language, and due date from their payment terms.
-- **Search & pagination** on invoices and clients.
-- **Hijri dates** on documents, eastern (١٢٣) or western (123) digits.
-- **Dashboard reporting** — outstanding, overdue, monthly invoiced/collected, and aging by client.
-
-## 🖼️ Template gallery
-
-| Classic | Modern | Minimal | Bilingual |
-| :---: | :---: | :---: | :---: |
-| Traditional ledger | Branded band, boxed totals | Editorial whitespace | English + Arabic together |
-| <img src="docs/previews/classic.png" alt="Classic" width="170"/> | <img src="docs/previews/modern.png" alt="Modern" width="170"/> | <img src="docs/previews/minimal.png" alt="Minimal" width="170"/> | <img src="docs/previews/bilingual.png" alt="Bilingual" width="170"/> |
-
-> The screen preview, the print view, and the downloaded PDF all come from the **same React component** — they can never drift.
-
-## 🎨 Brand
-
-- **Ink** — petrol teal `#1d3836` / `#0d1f1e`
-- **Accent** — warm gold `#c09a4e`
-- **Paper** — warm white `#f8f7f2`
-- **Type** — Inter (Latin) + Cairo (Arabic), self-hosted and embedded in every PDF
-
-## 🚀 Getting started
+With Docker:
 
 ```bash
-npm install
-npx playwright install chromium        # PDF rendering engine
-cp .env.example .env                   # set SESSION_SECRET, APP_ORIGIN, CRON_KEY
-npm run db:migrate                     # apply Prisma migrations
-npm run db:seed                        # optional demo workspace
-npm run dev
+docker compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and create an account — signing up creates your organization and lands you on the dashboard.
+Or with [Go](https://go.dev/dl/) 1.27 or later:
 
-**Demo seed login:** `admin@demo.com` / `password123`
-
-## 🏗️ Architecture
-
-- **One component, every output.** `components/invoice/InvoiceDocument.tsx` dispatches to the selected template and is rendered on the detail page, the standalone preview (`/invoices/[id]/pdf`), the public share page (`/share/[token]`), and by Playwright for every PDF download.
-- **Templates as pure components.** `components/invoice/templates/*` share one typed data model — adding a template is one new file plus one entry in the dispatcher.
-- **Integer money.** All monetary values are stored and computed as minor units (cents) via `lib/money.ts` — no floating-point money in calculations. Currency exponent (JPY 0, KWD 3, …) is handled automatically.
-- **Signed share links.** `lib/share.ts` issues HMAC-signed tokens (90-day expiry) that grant read-only document access without a session.
-- **Bilingual data model.** `name`/`nameAr` and `description`/`descriptionAr` live side by side; the invoice's `lang` (or the bilingual template) decides what's rendered.
-- **Pooled PDF worker.** `lib/pdf.ts` reuses Chromium browsers across requests, and renders the app's own preview URLs — no separate HTML template to keep in sync.
-
-```
-app/
-├── (auth)/                 login, signup, accept/[token] (invites)
-├── (dashboard)/            dashboard, invoices, clients, recurring, settings, settings/team
-├── invoices/[id]/pdf/      standalone PDF preview
-├── share/[token]/          public client-facing view + PDF
-└── api/
-    ├── invoices/[id]/pdf/  authed Playwright download
-    ├── share/[token]/pdf/  public Playwright download
-    └── cron/recurring/     recurring-invoice generator (CRON_KEY)
-components/
-├── invoice/                types + 4 template components + QR/Hijri blocks
-└── (forms, ui, nav…)       app UI
-lib/
-├── actions/                server actions (auth, clients, invoices, settings, team, recurring)
-├── totals.ts, money.ts     integer money math + derived statuses
-├── pdf.ts                  pooled Playwright worker
-├── vat.ts                  VAT TLV + QR
-├── share.ts, mail.ts       signed links + nodemailer SMTP
-└── i18n.ts, format.ts      translations + locale/number formatting
+```bash
+go build ./cmd/bayanat
+./bayanat
 ```
 
-## 🔧 Environment variables
+Open <http://localhost:3000> and create an account. To look around with sample
+data first, run `./bayanat seed` and sign in as `demo@example.com` with the
+password `bayanat-demo`.
 
-| Variable | Description |
-| --- | --- |
-| `DATABASE_URL` | SQLite file path (or Postgres connection string) |
-| `SESSION_SECRET` | Long random string — signs session JWTs and share links |
-| `APP_ORIGIN` | Public origin the PDF worker uses to reach the app |
-| `CRON_KEY` | Secret required by `/api/cron/recurring` |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_SECURE` / `SMTP_FROM` | Optional SMTP for emailing invoices and invites |
-| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | Optional; stable key for multi-instance deployments |
+No settings are required. [`.env.example`](.env.example) lists the optional
+ones, such as outgoing mail and closing sign-ups.
 
-## 📜 Scripts
+## Styles
 
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` / `start` | Production build & serve |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest unit tests (money, status, formatting) |
-| `npm run db:migrate` | Apply Prisma migrations |
-| `npm run db:seed` | Seed a demo workspace |
-| `npm run test:e2e` | Core end-to-end flow (start dev server first) |
-| `npm run test:e2e:growth` | Quotes/share/recurring/team end-to-end flow |
+Thirteen designs, each in English, Arabic, English with Arabic, and Arabic with
+English. Arabic pages are mirrored, not just translated. Every style takes your
+logo and your own colour.
 
-## ☁️ Deployment notes
+| Classic | Modern | Minimal | Swiss |
+| :---: | :---: | :---: | :---: |
+| ![](docs/styles/classic.webp) | ![](docs/styles/modern.webp) | ![](docs/styles/minimal.webp) | ![](docs/styles/swiss.webp) |
 
-- **Not serverless-friendly.** PDF generation launches Chromium, so run this on a small Node service (or a dedicated PDF worker) and point `APP_ORIGIN` at the public origin.
-- Add two cron jobs:
-  - Recurring generator: `curl -fsS "https://your-domain/api/cron/recurring?key=$CRON_KEY"` daily
-  - Backups: `node scripts/backup.mjs --keep 14` nightly (retains DB + uploaded logos)
-- Set a strong `SESSION_SECRET` and `CRON_KEY`. For multi-instance deploys, also set `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`.
-- Configure `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` to enable emailing invoices, invites, and password resets.
-- Login and signup are rate-limited in-memory (fine for a single instance; swap for a shared store if you scale).
-- Password changes and resets revoke all previous sessions; security headers (CSP, HSTS, X-Frame-Options) are applied; a `/api/health` endpoint is available; set `SENTRY_DSN` to enable error reporting.
-- SQLite is for local dev; swap the Prisma `datasource` to Postgres and re-migrate for a production-grade multi-tenant setup.
+| Tax form | Letterhead | Sidebar | Heritage |
+| :---: | :---: | :---: | :---: |
+| ![](docs/styles/tax.webp) | ![](docs/styles/letterhead.webp) | ![](docs/styles/sidebar.webp) | ![](docs/styles/heritage.webp) |
 
----
+| Headline | Atelier | Payment slip | Ledger |
+| :---: | :---: | :---: | :---: |
+| ![](docs/styles/headline.webp) | ![](docs/styles/atelier.webp) | ![](docs/styles/stub.webp) | ![](docs/styles/ledger.webp) |
 
-<div align="center">
-Bayanat · بينات — <em>clean invoicing, in both languages.</em>
-</div>
+The thirteenth, Till receipt, is for 80 mm thermal printers:
+
+<img src="docs/styles/receipt.webp" width="180" alt="Till receipt">
+
+The PDFs are PDF/A-2u, the archival standard, so text can be searched, copied
+and read aloud in both languages. Long invoices run over several pages with
+repeated headings and page numbers.
+
+## What it does
+
+- **Documents.** Invoices, quotes and credit notes, with a preview that follows
+  as you type. Numbers have no gaps and are never reused.
+- **Tax.** Per document or per line, included or added, with the QR code that
+  Saudi and Gulf tax rules ask for and a report by rate and period.
+- **Payments.** Part payments, balances, and who owes you how much for how long.
+- **Sending.** A private link that lasts 90 days, WhatsApp, or email with the
+  PDF attached.
+- **Digital signatures.** Sign PDFs with your certificate or one made for you.
+  Anyone can check a file at `/verify`.
+- **Recurring invoices.** Created by the app itself, with no cron job.
+- **Teams.** Several companies per account; admin, accountant and viewer roles;
+  a log of who did what.
+- **Local details.** Hijri dates, ١٢٣ or 123, and currencies with zero, two or
+  three decimals.
+- **Your data.** CSV exports of everything, and a daily backup kept for a week.
+
+![The invoice editor in Arabic](docs/screens/editor-ar.webp)
+
+## Commands
+
+```
+bayanat                        start the server
+bayanat backup [FILE]          copy the database while it is in use
+bayanat reset-password EMAIL   set a new random password and print it
+bayanat seed                   fill an empty database with a demo company
+bayanat healthcheck            ask the running server whether it is well
+```
+
+In Docker, put `docker compose exec bayanat /bayanat` in front of the command.
+
+## Put it online
+
+Run it behind a proxy that handles HTTPS, such as Caddy or Traefik. Two lines of
+Caddyfile are enough:
+
+```
+invoice.example.com
+reverse_proxy localhost:3000
+```
+
+Then:
+
+1. Set `APP_ORIGIN` to the public address.
+2. Add the `SMTP_` settings to send mail. Without them a forgotten password is
+   reset with the command above.
+3. Set `SIGNUPS=off` after creating your account, unless strangers should be
+   able to join. Invitations keep working.
+
+Everything lives in one SQLite file. Backups are in the `backups` folder beside
+it; copy them to another machine now and then. To restore one, stop the app,
+delete any `-wal` and `-shm` files next to the database, and put the copy in the
+database's place.
+
+## Coming from the Next.js version
+
+Point the new version at the same database. It is upgraded on first start, after
+a copy named `….before-….bak` is made beside it. Accounts, passwords, sessions,
+share links and signed PDFs keep working, as long as `SESSION_SECRET` stays the
+same.
+
+Uploaded logos used to live inside the old container and are lost when it is
+replaced. **Before** updating, copy them next to the database:
+
+```bash
+docker exec bayanat cp -r /app/public/logos /data/logos
+```
+
+The new version moves them into the database when it starts.
+
+To go back, restore the `.bak` file the same way and start the old version.
+
+## Work on it
+
+```bash
+go run ./cmd/bayanat            # http://localhost:3000, data in ./data
+go test ./...
+go run ./tools/gallery out      # every style in every language, as PDF and SVG
+```
+
+[AGENTS.md](AGENTS.md) explains how the code is laid out.
+
+The fonts are under the [SIL Open Font License](internal/web/static/fonts/OFL.txt),
+and htmx is under the [Zero-Clause BSD licence](internal/web/static/htmx.LICENSE.txt).

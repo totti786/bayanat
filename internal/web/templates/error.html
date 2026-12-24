@@ -1,0 +1,10 @@
+{{define "title"}}{{t "Something is missing"}}{{end}}
+{{define "main"}}<section class="oops">
+{{if eq .D.Status 404}}<h1>{{t "There is nothing at this address"}}</h1><p>{{t "The link may be old, or the page may belong to another company you work with."}}</p>
+{{else if eq .D.Status 403}}<h1>{{t "Your role does not allow this"}}</h1><p>{{t "Ask an admin of your company to do it, or to change your role."}}</p>
+{{else if eq .D.Status 429}}<h1>{{t "That was a lot at once"}}</h1><p>{{.D.Message}}</p>
+{{else if eq .D.Status 413}}<h1>{{t "That is too large"}}</h1><p>{{t "Send a smaller file, or fewer lines."}}</p>
+{{else if eq .D.Status 401}}<h1>{{t "You are signed out"}}</h1><p>{{t "Sign in and try again."}}</p>
+{{else}}<h1>{{t "Something went wrong on our side"}}</h1><p>{{t "Nothing was saved. Try again, and check the server log if it keeps happening."}}</p>{{end}}
+<p><a class="btn primary" href="/">{{t "Go to the overview"}}</a></p>
+</section>{{end}}

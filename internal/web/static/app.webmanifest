@@ -1,0 +1,10 @@
+{
+  "name": "Bayanat",
+  "short_name": "Bayanat",
+  "description": "Invoicing in Arabic and English",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e6ebe9",
+  "theme_color": "#0d1f1e",
+  "icons": [{ "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

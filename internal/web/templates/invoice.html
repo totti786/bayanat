@@ -1,0 +1,75 @@
+{{define "title"}}{{if .D.R.Number}}{{.D.R.Number}}{{else}}{{t "Draft"}}{{end}}{{end}}
+{{define "main"}}{{$i := .D.R}}{{$base := print "/invoices/" $i.ID}}<header class="head">
+<div><p class="crumb"><a href="/invoices">{{t "Invoices"}}</a></p>
+<h1><span>{{kind $i.Kind}}</span> {{if $i.Number}}<bdi class="num">{{$i.Number}}</bdi>{{end}}</h1></div>
+<div class="tools">
+{{if .C.CanWrite}}{{if eq $i.Invoice.Status "draft"}}<a class="btn" href="{{$base}}/edit">{{t "Edit"}}</a>
+<form method="post" action="{{$base}}/issue"><button class="btn primary">{{t "Issue"}}</button></form>
+{{else}}<a class="btn" href="{{$base}}/pdf" target="_blank" rel="noopener">{{t "Open PDF"}}</a><a class="btn primary" href="/api{{$base}}/pdf">{{t "Download PDF"}}</a>{{end}}
+{{else}}<a class="btn primary" href="/api{{$base}}/pdf">{{t "Download PDF"}}</a>{{end}}</div></header>
+<div class="desk">
+<section class="papers" aria-label="{{t "Document"}}">{{range .D.Pages}}<img class="paper" src="{{$base}}/page/{{.N}}?v={{$.D.Tag}}" width="{{.W}}" height="{{.H}}" alt="{{t "Page %s of %s" (num .N) (num (len $.D.Pages))}}">{{end}}</section>
+<aside class="side">
+<section class="sheet">
+<p class="state">{{template "chip" $i.Status}}{{if .D.Overdue}} <span class="late">{{t "%s late" (count .D.Overdue "day")}}</span>{{end}}</p>
+{{if eq $i.Invoice.Status "draft"}}<p>{{t "A draft has no number yet. Issuing gives it the next one, and after that it can no longer be edited."}}</p>{{end}}
+<dl class="facts">
+<div><dt>{{if eq $i.Kind "quote"}}{{t "Quoted to"}}{{else}}{{t "Client"}}{{end}}</dt><dd><a href="/clients/{{$i.Client.ID}}"><bdi>{{name $i.Client.Name $i.Client.NameAr}}</bdi></a></dd></div>
+<div><dt>{{t "Issued"}}</dt><dd>{{date $i.IssueDate}}</dd></div>
+{{if and (eq $i.Kind "invoice") $i.DueDate}}<div><dt>{{t "Due"}}</dt><dd>{{date $i.DueDate}}</dd></div>{{end}}
+{{if and (eq $i.Kind "quote") $i.ExpiryDate}}<div><dt>{{t "Valid until"}}</dt><dd>{{date $i.ExpiryDate}}</dd></div>{{end}}
+<div><dt>{{t "Style"}}</dt><dd>{{styleName .D.Style}}</dd></div>
+</dl>
+<dl class="facts sums">
+<div class="total"><dt>{{t "Total"}}</dt><dd>{{money $i.T.Total $i.Currency}}</dd></div>
+{{if eq $i.Kind "invoice"}}{{if $i.T.Paid}}<div><dt>{{t "Paid"}}</dt><dd>{{money $i.T.Paid $i.Currency}}</dd></div>{{end}}
+{{if $i.T.LateFee}}<div><dt>{{t "Late fee (%s)" (pct $i.T.LateFeePercent)}}</dt><dd>{{money $i.T.LateFee $i.Currency}}</dd></div>{{end}}
+{{if and (eq $i.Invoice.Status "sent") (or $i.T.Paid $i.T.LateFee)}}<div class="total"><dt>{{t "Left to pay"}}</dt><dd>{{money $i.T.Balance $i.Currency}}</dd></div>{{end}}{{end}}
+</dl></section>
+
+{{if .C.CanWrite}}
+{{if and (eq $i.Kind "quote") (ne $i.Status "cancelled")}}<section class="sheet"><h2>{{t "Accepted?"}}</h2><p>{{t "Turn the quote into an invoice dated today. It keeps its number."}}</p>
+<form method="post" action="{{$base}}/convert"><button class="btn">{{t "Turn into an invoice"}}</button></form></section>{{end}}
+
+{{if .D.Link}}<section class="sheet"><h2>{{t "Send"}}</h2>
+<div class="copy"><label class="sr" for="link">{{t "Link for your client"}}</label><input id="link" readonly dir="ltr" value="{{.D.Link}}"><button class="btn" type="button" data-copy="link" data-done="{{t "Copied"}}">{{t "Copy link"}}</button></div>
+<p class="soft">{{t "Anyone with the link can view and download this document for 90 days."}}</p>
+<p class="buttons"><a class="btn" href="{{.D.Link}}" target="_blank" rel="noopener">{{t "See what they see"}}</a><a class="btn" href="{{.D.WhatsApp}}" target="_blank" rel="noopener noreferrer">{{t "WhatsApp"}}</a></p>
+{{if .D.Mail}}<details class="act"><summary>{{t "Email the PDF"}}</summary><form method="post" action="{{$base}}/email">
+{{template "field" dict "L" "To" "N" "to" "V" $i.Client.Email "Type" "email" "Dir" "ltr" "Req" true}}
+{{template "area" dict "L" "Add a note" "N" "note" "V" "" "Rows" 2}}
+<button class="btn primary">{{t "Send email"}}</button></form></details>{{end}}</section>{{end}}
+
+{{if eq $i.Kind "invoice"}}{{if ne $i.Invoice.Status "draft"}}<section class="sheet"><h2>{{t "Payments"}}</h2>
+{{if $i.Payments}}<ul class="pairs tight">{{range $i.Payments}}<li><span>{{date .Date}}<small><bdi>{{method .Method}}</bdi>{{with .Reference}} <bdi>{{.}}</bdi>{{end}}</small></span><span class="n">{{money .Amount $i.Currency}}</span>
+{{if ne .Method "Credit note"}}<details class="mini"><summary aria-label="{{t "Remove payment"}}">{{icon "x"}}</summary><form method="post" action="{{$base}}/payments/{{.ID}}/delete"><button class="btn danger">{{t "Remove payment"}}</button></form></details>{{end}}</li>{{end}}</ul>
+{{else}}<p class="soft">{{t "None yet."}}</p>{{end}}
+{{if and (eq $i.Invoice.Status "sent") (gt $i.T.Balance 0)}}<details class="act"{{if not $i.Payments}} open{{end}}><summary>{{t "Record a payment"}}</summary><form method="post" action="{{$base}}/payments" class="two">
+{{template "field" dict "L" "Amount" "N" "amount" "V" (plain $i.T.Balance $i.Currency) "Mode" "decimal" "Dir" "ltr" "Req" true}}
+{{template "field" dict "L" "Date" "N" "date" "V" .D.Today "Type" "date" "Req" true}}
+<div class="field"><label for="f-method">{{t "Method"}}</label><select id="f-method" name="method">{{range .D.Methods}}<option value="{{.}}">{{method .}}</option>{{else}}<option value="Bank transfer">{{method "Bank transfer"}}</option>{{end}}</select></div>
+{{template "field" dict "L" "Reference" "N" "reference" "V" ""}}
+<button class="btn primary">{{t "Record payment"}}</button></form></details>{{end}}</section>{{end}}{{end}}
+
+{{if ne $i.Invoice.Status "draft"}}{{if ne $i.Status "cancelled"}}<section class="sheet"><h2>{{t "Digital signature"}}</h2>
+{{if $i.SignedAt}}<p class="ok">{{icon "seal"}}<span>{{t "Signed on %s" (date $i.SignedAt)}}</span></p><p class="soft">{{t "The PDF is kept exactly as it was signed. Later payments do not appear on it."}}</p>
+{{else if .D.Signs}}<p>{{t "Seal the PDF so your client can check that nothing was changed."}}</p>
+{{else}}<p class="soft">{{t "Add a certificate and your clients can check that a PDF is really yours."}}</p>{{end}}
+{{if .D.Signs}}<form method="post" action="{{$base}}/sign"><button class="btn">{{if $i.SignedAt}}{{t "Sign again"}}{{else}}{{t "Sign the PDF"}}{{end}}</button></form>
+{{else if .C.IsAdmin}}<p><a class="btn" href="/settings/signature">{{t "Add a certificate"}}</a></p>{{end}}</section>{{end}}{{end}}
+
+<section class="sheet more"><h2>{{t "More"}}</h2>
+{{if ne $i.Kind "credit_note"}}<form method="post" action="{{$base}}/duplicate"><button class="link">{{t "Copy into a new draft"}}</button></form>{{end}}
+{{if and (eq $i.Kind "invoice") (ne $i.Status "cancelled")}}<details class="act"><summary>{{t "Repeat on a schedule"}}</summary><form method="post" action="{{$base}}/repeat" class="two">
+<div class="field"><label for="f-every">{{t "How often"}}</label><select id="f-every" name="every">{{range .D.Repeats}}<option value="{{.Value}}"{{if eq .Value "monthly-1"}} selected{{end}}>{{every .Frequency .Interval}}</option>{{end}}</select></div>
+{{template "field" dict "L" "First invoice on" "N" "start" "V" .D.Today "Type" "date" "Req" true}}
+<p class="soft">{{t "Each one is issued with its own number on its date."}}</p>
+<button class="btn primary">{{t "Start repeating"}}</button></form></details>{{end}}
+{{if $i.Can}}<details class="act"><summary>{{t "Give credit"}}</summary><form method="post" action="{{$base}}/credit">
+<p class="soft">{{t "Issues a credit note, tax included, and takes it off what the client owes. Up to %s." (money $i.Can $i.Currency)}}</p>
+{{template "field" dict "L" "Amount" "N" "amount" "V" (plain $i.Can $i.Currency) "Mode" "decimal" "Dir" "ltr" "Req" true}}
+<button class="btn primary">{{t "Issue credit note"}}</button></form></details>{{end}}
+{{if eq $i.Invoice.Status "sent"}}<details class="act"><summary>{{t "Cancel"}}</summary><form method="post" action="{{$base}}/cancel"><p class="soft">{{t "It stays in your records under its number, marked as cancelled. This cannot be undone."}}</p><button class="btn danger">{{t "Cancel this document"}}</button></form></details>{{end}}
+{{if eq $i.Invoice.Status "draft"}}<details class="act"><summary>{{t "Delete"}}</summary><form method="post" action="{{$base}}/delete"><p class="soft">{{t "The draft is gone for good."}}</p><button class="btn danger">{{t "Delete draft"}}</button></form></details>{{end}}
+</section>{{end}}
+</aside></div>{{end}}

@@ -1,0 +1,4 @@
+{{define "title"}}{{t "Notifications"}}{{end}}
+{{define "main"}}<header class="head">{{template "h1" "Notifications"}}{{if .C.Unread}}<form method="post" action="/notifications/read"><button class="btn">{{t "Mark all as read"}}</button></form>{{end}}</header>
+<section class="sheet flush">{{if .D.List}}<ul class="news">{{range .D.List}}<li{{if not .Read}} class="new"{{end}}>{{if .InvoiceID}}<a href="/invoices/{{.InvoiceID}}">{{name .Title .TitleAr}}</a>{{else}}<span>{{name .Title .TitleAr}}</span>{{end}}<time>{{when .At}}</time></li>{{end}}</ul>
+{{else}}<p class="empty">{{t "Payments, recurring invoices and new team members show up here."}}</p>{{end}}</section>{{end}}
