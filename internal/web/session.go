@@ -175,12 +175,15 @@ func (c *req) readFlash(v string) {
 
 const minPassword = 8
 
+// cost is how hard passwords are to guess from their hashes.
+var cost = bcrypt.DefaultCost
+
 // Hash for people who do not exist, so that looking them up takes as long.
-var nobody, _ = bcrypt.GenerateFromPassword([]byte("nobody"), bcrypt.DefaultCost)
+var nobody, _ = bcrypt.GenerateFromPassword([]byte("nobody"), cost)
 
 // HashPassword prepares a password for storage.
 func HashPassword(p string) (string, error) {
-	b, err := bcrypt.GenerateFromPassword(clip(p), bcrypt.DefaultCost)
+	b, err := bcrypt.GenerateFromPassword(clip(p), cost)
 	return string(b), err
 }
 

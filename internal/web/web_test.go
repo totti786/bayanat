@@ -24,6 +24,8 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/totti786/bayanat/internal/config"
 	"github.com/totti786/bayanat/internal/doc"
 	"github.com/totti786/bayanat/internal/invoice"
@@ -31,6 +33,8 @@ import (
 	"github.com/totti786/bayanat/internal/sign"
 	"github.com/totti786/bayanat/internal/store"
 )
+
+func init() { cost = bcrypt.MinCost }
 
 type app struct {
 	t    *testing.T

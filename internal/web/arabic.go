@@ -13,7 +13,7 @@ var arabic = map[string]string{
 	// Words used in many places
 	"Name": "الاسم", "Name in Arabic": "الاسم بالعربية", "Email": "البريد الإلكتروني", "Phone": "الهاتف", "Address": "العنوان", "Address in Arabic": "العنوان بالعربية", "Website": "الموقع الإلكتروني",
 	"Tax number": "الرقم الضريبي", "Language": "اللغة", "Currency": "العملة", "Client": "العميل", "Status": "الحالة", "Number": "الرقم", "Total": "الإجمالي", "Type": "النوع", "Date": "التاريخ",
-	"Amount": "المبلغ", "Paid": "مدفوع", "Balance": "المتبقي", "Tax": "الضريبة", "Price": "السعر", "Details": "التفاصيل", "Document": "المستند", "Documents": "المستندات", "Style": "التصميم",
+	"Amount": "المبلغ", "Paid": "مدفوع", "Balance": "الرصيد", "Tax": "الضريبة", "Price": "السعر", "Details": "التفاصيل", "Document": "المستند", "Documents": "المستندات", "Style": "التصميم",
 	"Issued": "تاريخ الإصدار", "Due": "الاستحقاق", "Issue date": "تاريخ الإصدار", "Due date": "تاريخ الاستحقاق", "Valid until": "صالح حتى", "Month": "الشهر", "Role": "الدور", "From": "من", "To": "إلى",
 
 	"Draft": "مسودة", "Sent": "مرسل", "Part paid": "مدفوع جزئياً", "Overdue": "متأخر", "Cancelled": "ملغي", "Unpaid": "غير مدفوع",
@@ -31,7 +31,7 @@ var arabic = map[string]string{
 	"They can do it on the server with this command:":                                             "يمكن ذلك على الخادم بهذا الأمر:",
 	"Choose a new password": "اختيار كلمة مرور جديدة", "New password": "كلمة المرور الجديدة", "Change password": "تغيير كلمة المرور", "Ask for a new link": "طلب رابط جديد",
 	"This link has expired or was already used.": "انتهت صلاحية هذا الرابط أو سبق استخدامه.",
-	"Join the team": "الانضمام إلى الفريق", "You are joining %s as %s.": "ستنضم إلى %s بدور %s.", "Your Bayanat password": "كلمة مرورك في بيانات", "You already have an account with this email": "لديك حساب بهذا البريد", "Join": "انضمام",
+	"Join the team": "الانضمام إلى الفريق", "You are joining %s as %s.": "ستنضم إلى %s بدور %s.", "Your Bayanat password": "كلمة مرورك في بينات", "You already have an account with this email": "لديك حساب بهذا البريد", "Join": "انضمام",
 	"This invitation has expired or was already used. Ask for a new one.": "انتهت صلاحية هذه الدعوة أو سبق استخدامها. اطلب دعوة جديدة.",
 	"The email or password is not right":                                  "البريد أو كلمة المرور غير صحيحة", "The password is not right": "كلمة المرور غير صحيحة",
 	"Enter your name": "أدخل اسمك", "Enter your company's name": "أدخل اسم شركتك", "Use at least 8 characters": "استخدم 8 أحرف على الأقل",
@@ -159,9 +159,9 @@ var arabic = map[string]string{
 	"Hello %s,": "مرحباً %s،", "Amount due: %s": "المبلغ المستحق: %s", "Amount due: %s, by %s": "المبلغ المستحق: %s، قبل %s", "Thank you": "شكراً لكم", "View it online": "عرض المستند",
 	"Invoice %s from %s": "فاتورة %s من %s", "Quote %s from %s": "عرض سعر %s من %s", "Credit note %s from %s": "إشعار دائن %s من %s",
 	"Your invoice %s from %s is attached.": "مرفق فاتورتكم %s من %s.", "Your quote %s from %s is attached.": "مرفق عرض السعر %s من %s.", "Your credit note %s from %s is attached.": "مرفق الإشعار الدائن %s من %s.",
-	"Reset your Bayanat password": "إعادة تعيين كلمة مرورك في بيانات", "Someone asked to reset the password of your Bayanat account.": "طلب أحدهم إعادة تعيين كلمة مرور حسابك في بيانات.",
+	"Reset your Bayanat password": "إعادة تعيين كلمة مرورك في بينات", "Someone asked to reset the password of your Bayanat account.": "طلب أحدهم إعادة تعيين كلمة مرور حسابك في بينات.",
 	"The link works for one hour. If it was not you, ignore this email and nothing changes.": "يعمل الرابط ساعة واحدة. إن لم تكن أنت فتجاهل الرسالة ولن يتغيّر شيء.",
-	"Join %s on Bayanat": "انضم إلى %s في بيانات", "%s invited you to work on the invoices of %s.": "دعاك %s إلى العمل على فواتير %s.", "The invitation is open for 7 days.": "تبقى الدعوة مفتوحة 7 أيام.", "Accept the invitation": "قبول الدعوة",
+	"Join %s on Bayanat": "انضم إلى %s في بينات", "%s invited you to work on the invoices of %s.": "دعاك %s إلى العمل على فواتير %s.", "The invitation is open for 7 days.": "تبقى الدعوة مفتوحة 7 أيام.", "Accept the invitation": "قبول الدعوة",
 
 	// What went wrong
 	"Something is missing": "تعذر العرض", "There is nothing at this address": "لا يوجد شيء في هذا العنوان", "The link may be old, or the page may belong to another company you work with.": "قد يكون الرابط قديماً، أو تكون الصفحة لشركة أخرى تعمل معها.",

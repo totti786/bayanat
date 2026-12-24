@@ -1,49 +1,22 @@
-# Bayanat — production image
-# Node 22 + Next.js 16 + Prisma 7 (SQLite) + Playwright Chromium (PDF rendering)
-# Stage 1: install deps, chromium, build
-FROM node:22-bookworm-slim AS builder
+# One static file in an empty image: no shell, no packages, no runtime.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd cmd
+COPY internal internal
+ARG TARGETOS TARGETARCH VERSION=dev
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
+      -ldflags "-s -w -X github.com/totti786/bayanat/internal/web.Version=$VERSION" \
+      -o /out/bayanat ./cmd/bayanat
 
-WORKDIR /app
-
-# Chromium runtime deps + build tools (better-sqlite3 native compile)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
-    libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-    libgbm1 libasound2 libpango-1.0-0 libcairo2 libatspi2.0-0 libx11-6 libxcb1 libxext6 \
-    python3 make g++ \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# Chromium for PDF rendering (headless)
-RUN npx playwright install chromium
-
-COPY . .
-
-RUN npx prisma generate
-RUN npm run build
-
-# Stage 2: runtime — same base, no build tools
-FROM node:22-bookworm-slim AS runtime
-
-WORKDIR /app
-ENV NODE_ENV=production
-ENV PORT=3000
-
-# Chromium runtime deps (no compiler toolchain)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
-    libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-    libgbm1 libasound2 libpango-1.0-0 libcairo2 libatspi2.0-0 libx11-6 libxcb1 libxext6 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy the whole app (node_modules includes compiled better-sqlite3 + prisma engines)
-COPY --from=builder /app ./
-# Playwright browsers live outside /app
-COPY --from=builder /root/.cache/ms-playwright /root/.cache/ms-playwright
-
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=build /out/bayanat /bayanat
+# The app starts as root only to take over the files in /data, then runs as
+# this user.
+ENV DATABASE_URL=file:/data/bayanat.db PORT=3000 RUN_AS=65532:65532
+VOLUME /data
 EXPOSE 3000
-
-# Apply migrations on boot, then serve
-CMD ["sh", "-c", "npx prisma migrate deploy && npm run start"]
+HEALTHCHECK --interval=30s --timeout=6s --start-period=10s CMD ["/bayanat", "healthcheck"]
+ENTRYPOINT ["/bayanat"]

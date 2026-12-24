@@ -383,7 +383,7 @@ func (s *Server) loadAssets() error {
 	if err != nil {
 		return err
 	}
-	kinds := map[string]string{".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
+	kinds := map[string]string{".webmanifest": "application/manifest+json", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
 	load := func(name string, b []byte) {
 		h := sha256.Sum256(b)
 		a := asset{data: b, kind: kinds[path.Ext(name)], hash: hex.EncodeToString(h[:6])}

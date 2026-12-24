@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf16"
@@ -61,12 +62,17 @@ func (w *writer) obj(n int, body string) {
 	fmt.Fprintf(&w.buf, "%d 0 obj\n%s\nendobj\n", n, body)
 }
 
+// A compressor is a megabyte of tables, and a document needs a dozen.
+var compressors = sync.Pool{New: func() any { return zlib.NewWriter(nil) }}
+
 func (w *writer) stream(n int, dict string, data []byte, compress bool) {
 	if compress {
 		var z bytes.Buffer
-		zw := zlib.NewWriter(&z)
+		zw := compressors.Get().(*zlib.Writer)
+		zw.Reset(&z)
 		zw.Write(data)
 		zw.Close()
+		compressors.Put(zw)
 		data = z.Bytes()
 		dict += "/Filter/FlateDecode"
 	}

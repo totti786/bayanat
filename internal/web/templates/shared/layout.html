@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{block "title" .}}Bayanat{{end}} · {{if eq .C.Lang "ar"}}بيانات{{else}}Bayanat{{end}}</title>
+<title>{{block "title" .}}Bayanat{{end}} · {{if eq .C.Lang "ar"}}بينات{{else}}Bayanat{{end}}</title>
 <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"scrollBehavior":"auto"}'>
 <meta name="theme-color" content="#0d1f1e">
 <link rel="icon" href="{{asset "icon.svg"}}" type="image/svg+xml">
+<link rel="manifest" href="{{asset "app.webmanifest"}}">
 <link rel="stylesheet" href="{{asset "app.css"}}">
 <script src="{{asset "htmx.min.js"}}" defer></script>
 <script src="{{asset "app.js"}}" defer></script>
 </head>{{end}}
 
-{{define "brand"}}<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l4.4 4.4h6.2v6.2L31 16l-4.4 4.4v6.2h-6.2L16 31l-4.4-4.4H5.4v-6.2L1 16l4.4-4.4V5.4h6.2z"/><path d="M10 12h12M10 16.5h12M10 21h7"/></svg>{{end}}
+{{define "brand"}}<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><rect x="8" y="12" width="4.5" height="10" rx="1.25"/><rect x="14" y="8" width="4.5" height="14" rx="1.25"/><rect x="20" y="15" width="4.5" height="7" rx="1.25"/></svg>{{end}}
 
 {{define "flash"}}{{with .C.Flash}}<p class="flash{{if .Bad}} bad{{end}}" role="{{if .Bad}}alert{{else}}status{{end}}">{{icon (or (and .Bad "warn") "check")}}<span>{{.Text}}</span></p>{{end}}{{end}}
 
@@ -27,7 +28,7 @@
 {{if .C.CanWrite}}<a class="icon" href="/invoices/new" aria-label="{{t "New invoice"}}">{{icon "plus"}}</a>{{end}}
 </header>
 <nav id="nav" class="rail" popover aria-label="{{t "Menu"}}">
-<a class="brand" href="/">{{template "brand"}}<span class="wordmark"><b>Bayanat</b><b lang="ar">بيانات</b></span></a>
+<a class="brand" href="/">{{template "brand"}}<span class="wordmark"><b>Bayanat</b><b lang="ar">بينات</b></span></a>
 {{if gt (len .C.Companies) 1}}<form class="company" method="post" action="/companies/switch"><label class="sr" for="company">{{t "Company"}}</label>
 <select id="company" name="company" data-submit>{{range .C.Companies}}<option value="{{.ID}}"{{if eq .ID $.C.Org.ID}} selected{{end}}>{{name .Name .NameAr}}</option>{{end}}</select><noscript><button>{{t "Switch"}}</button></noscript></form>
 {{else}}<p class="company one">{{name .C.Org.Name .C.Org.NameAr}}</p>{{end}}
@@ -54,7 +55,7 @@
 
 {{define "bare"}}{{template "head" .}}
 <body class="bare">
-<header class="top"><a class="brand" href="/">{{template "brand"}}<span class="wordmark"><b>Bayanat</b><b lang="ar">بيانات</b></span></a>
+<header class="top"><a class="brand" href="/">{{template "brand"}}<span class="wordmark"><b>Bayanat</b><b lang="ar">بينات</b></span></a>
 <a class="lang" href="/lang/{{otherLang}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{if eq .C.Lang "ar"}}English{{else}}العربية{{end}}</a></header>
 <main id="main">{{template "flash" .}}{{template "main" .}}</main>
 <footer class="end"><a href="/privacy">{{t "Privacy"}}</a><a href="/terms">{{t "Terms"}}</a><a href="/verify">{{t "Check a signature"}}</a></footer>
